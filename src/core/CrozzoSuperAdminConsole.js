@@ -47,10 +47,10 @@
     if (!kpis.length) return '';
     return '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;position:relative;z-index:1;">' +
       kpis.map(function (k) {
-        return '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:14px;padding:12px 16px;text-align:center;min-width:90px;backdrop-filter:blur(4px);transition:transform .18s ease,box-shadow .18s ease;" onmouseover="this.style.transform=\'translateY(-2px)\';this.style.boxShadow=\'0 6px 18px rgba(0,0,0,0.3)\'" onmouseout="this.style.transform=\'\';this.style.boxShadow=\'\'">' +
+        return '<div style="background:#f8f9fa;border:1px solid #ddd;border-radius:14px;padding:12px 16px;text-align:center;min-width:90px;transition:transform .18s ease,box-shadow .18s ease;" onmouseover="this.style.transform=\'translateY(-2px)\';this.style.boxShadow=\'0 6px 18px rgba(0,0,0,0.1)\'" onmouseout="this.style.transform=\'\';this.style.boxShadow=\'\'">' +
           '<div style="font-size:1.5rem;margin-bottom:2px;">' + k.icon + '</div>' +
-          '<div style="font-size:1.25rem;font-weight:800;color:#f0e6d2;">' + k.value + '</div>' +
-          '<div style="font-size:0.68rem;color:#8a8a96;text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;">' + k.label + '</div>' +
+          '<div style="font-size:1.25rem;font-weight:800;color:#1a1a2e;">' + k.value + '</div>' +
+          '<div style="font-size:0.68rem;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;">' + k.label + '</div>' +
         '</div>';
       }).join('') +
     '</div>';
@@ -67,12 +67,12 @@
       { id: 'auditoria', label: 'Auditoría', icon: '📋' },
       { id: 'actualizaciones', label: 'Updates', icon: '🔄' },
     ];
-    return '<div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;position:relative;z-index:1;padding:4px;background:rgba(0,0,0,0.25);border-radius:12px;border:1px solid rgba(255,255,255,0.06);">' +
+    return '<div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;position:relative;z-index:1;padding:4px;background:#f1f3f5;border-radius:12px;border:1px solid #ddd;">' +
       tabs.map(function (t) {
         var active = t.id === _activeTab;
         var st = active
-          ? 'background:linear-gradient(135deg,#B59A6D,#8a7340);color:#fff;box-shadow:0 2px 10px rgba(181,154,109,0.35);border:1px solid #B59A6D;'
-          : 'background:transparent;color:#9a9aa8;border:1px solid transparent;';
+          ? 'background:#1a1a2e;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.15);border:1px solid #1a1a2e;'
+          : 'background:transparent;color:#666;border:1px solid transparent;';
         return '<button type="button" data-sa-tab="' + t.id + '" style="padding:8px 14px;border-radius:9px;cursor:pointer;font-size:0.78rem;font-weight:600;letter-spacing:0.03em;transition:all .18s ease;' + st + '">' + t.icon + ' ' + t.label + '</button>';
       }).join('') +
     '</div>';
@@ -284,18 +284,18 @@
     overlay.id = CONSOLE_ID;
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;animation:saFadeIn .25s ease;';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;animation:saFadeIn .25s ease;';
     var styleEl = document.createElement('style');
     styleEl.textContent = '@keyframes saFadeIn{from{opacity:0}to{opacity:1}}' +
-      '#' + CONSOLE_ID + ' .sa-card{background:linear-gradient(160deg,#1c1c20 0%,#26262c 45%,#18181c 100%);border:1px solid #3a3a42;border-radius:22px;padding:28px;max-width:960px;width:96%;max-height:90vh;overflow-y:auto;box-shadow:0 40px 100px rgba(0,0,0,0.7),inset 0 1px 0 rgba(255,255,255,0.06);color:#e8e8ec;position:relative;}' +
-      '#' + CONSOLE_ID + ' .sa-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#B59A6D,#D4AF37,#B59A6D,transparent);border-radius:22px 22px 0 0;}' +
-      '#' + CONSOLE_ID + ' .sa-card::after{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(255,255,255,0.012) 0px,rgba(255,255,255,0.012) 1px,transparent 1px,transparent 6px);}' +
-      '#' + CONSOLE_ID + ' h2{color:#f0e6d2;text-shadow:0 1px 2px rgba(0,0,0,0.4);}' +
-      '#' + CONSOLE_ID + ' h3{color:#d4c4a0;}' +
-      '#' + CONSOLE_ID + ' p{color:#b8b8c2;}' +
-      '#' + CONSOLE_ID + ' .btn-outline{background:rgba(255,255,255,0.05)!important;color:#d4c4a0!important;border:1px solid rgba(181,154,109,0.35)!important;border-radius:10px!important;transition:all .18s ease;}' +
-      '#' + CONSOLE_ID + ' .btn-outline:hover{background:rgba(181,154,109,0.15)!important;border-color:#B59A6D!important;}' +
-      '#' + CONSOLE_ID + ' .btn-primary{background:linear-gradient(135deg,#B59A6D,#8a7340)!important;color:#fff!important;border:none!important;border-radius:10px!important;box-shadow:0 2px 10px rgba(181,154,109,0.3);}' +
+      '#' + CONSOLE_ID + ' .sa-card{background:#fff;border:1px solid #ddd;border-radius:22px;padding:28px;max-width:960px;width:96%;max-height:90vh;overflow-y:auto;box-shadow:0 40px 100px rgba(0,0,0,0.4);color:#1a1a2e;position:relative;}' +
+      '#' + CONSOLE_ID + ' .sa-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:#1a1a2e;border-radius:22px 22px 0 0;}' +
+      '#' + CONSOLE_ID + ' .sa-card::after{display:none;}' +
+      '#' + CONSOLE_ID + ' h2{color:#1a1a2e;font-weight:700;}' +
+      '#' + CONSOLE_ID + ' h3{color:#1a1a2e;}' +
+      '#' + CONSOLE_ID + ' p{color:#555;}' +
+      '#' + CONSOLE_ID + ' .btn-outline{background:#fff!important;color:#1a1a2e!important;border:1px solid #ddd!important;border-radius:10px!important;transition:all .18s ease;}' +
+      '#' + CONSOLE_ID + ' .btn-outline:hover{background:#f1f3f5!important;border-color:#1a1a2e!important;}' +
+      '#' + CONSOLE_ID + ' .btn-primary{background:#1a1a2e!important;color:#fff!important;border:none!important;border-radius:10px!important;box-shadow:0 2px 8px rgba(0,0,0,0.15);}' +
       '#' + CONSOLE_ID + ' .btn-sm{font-size:0.75rem;padding:4px 10px;}' +
       '#' + CONSOLE_ID + ' [data-sa-tab]{transition:all .18s ease;}';
     overlay.appendChild(styleEl);
@@ -305,13 +305,13 @@
     card.innerHTML = CrozzoSanitize.sanitizeHtml(
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;position:relative;z-index:1;">' +
         '<div style="display:flex;align-items:center;gap:12px;">' +
-          '<span style="display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#B59A6D,#6b5a3a);box-shadow:0 4px 12px rgba(181,154,109,0.35);font-size:1.3rem;">🛡️</span>' +
+          '<span style="display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:#1a1a2e;box-shadow:0 4px 12px rgba(0,0,0,0.15);font-size:1.3rem;">🛡️</span>' +
           '<div>' +
             '<h2 style="margin:0;font-size:1.35rem;font-weight:700;letter-spacing:0.02em;">Consola Super Admin</h2>' +
-            '<p style="margin:2px 0 0;font-size:0.72rem;color:#8a8a96;letter-spacing:0.08em;text-transform:uppercase;">Centro de control de plataforma</p>' +
+            '<p style="margin:2px 0 0;font-size:0.72rem;color:#888;letter-spacing:0.08em;text-transform:uppercase;">Centro de control de plataforma</p>' +
           '</div>' +
         '</div>' +
-        '<button type="button" id="saClose" style="padding:8px 14px;border:none;border-radius:10px;background:rgba(231,76,60,0.15);color:#ff6b6b;cursor:pointer;font-weight:600;border:1px solid rgba(231,76,60,0.3);transition:all .18s ease;">✕ Cerrar</button>' +
+        '<button type="button" id="saClose" style="padding:8px 14px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#e74c3c;cursor:pointer;font-weight:600;transition:all .18s ease;">✕ Cerrar</button>' +
       '</div>' +
       getKpiHtml() +
       renderTabs() +

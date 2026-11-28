@@ -1,28 +1,16 @@
 {
-  "id": "1.0.372-critical",
-  "version": "v1.0.372",
-  "semver": "1.0.372",
+  "id": "1.0.373-critical",
+  "version": "v1.0.373",
+  "semver": "1.0.373",
   "type": "critical",
-  "message": "Super Admin: consola funcional, botones conectados, formularios seguros, registro de acciones, accesibilidad y responsive",
-  "publishedAt": "2026-11-28T19:58:45.379Z",
+  "message": "Super Admin: consola visual unificada (tema claro), botón Volver a la consola en centro de despliegue, navegación entre paneles",
+  "publishedAt": "2026-11-28T20:35:41.242Z",
   "installMode": "auto",
   "changelog": [
-    "Super Admin: consola funcional, botones conectados, formularios seguros, registro de acciones, accesibilidad y responsive"
+    "Super Admin: consola visual unificada (tema claro), botón Volver a la consola en centro de despliegue, navegación entre paneles"
   ],
-  "updatedAt": "2026-11-28T19:58:45.379Z",
+  "updatedAt": "2026-11-28T20:35:41.242Z",
   "entries": [
-    {
-      "id": "1.0.348-critical",
-      "version": "v1.0.348",
-      "semver": "1.0.348",
-      "type": "critical",
-      "message": "Agregar consultas en lenguaje natural: datos, inventario, ventas",
-      "publishedAt": "2026-11-24T12:54:11.080Z",
-      "installMode": "auto",
-      "changelog": [
-        "Agregar consultas en lenguaje natural: datos, inventario, ventas"
-      ]
-    },
     {
       "id": "1.0.349-critical",
       "version": "v1.0.349",
@@ -365,6 +353,18 @@
       "installMode": "auto",
       "changelog": [
         "Super Admin: consola funcional, botones conectados, formularios seguros, registro de acciones, accesibilidad y responsive"
+      ]
+    },
+    {
+      "id": "1.0.373-critical",
+      "version": "v1.0.373",
+      "semver": "1.0.373",
+      "type": "critical",
+      "message": "Super Admin: consola visual unificada (tema claro), botón Volver a la consola en centro de despliegue, navegación entre paneles",
+      "publishedAt": "2026-11-28T20:35:41.242Z",
+      "installMode": "auto",
+      "changelog": [
+        "Super Admin: consola visual unificada (tema claro), botón Volver a la consola en centro de despliegue, navegación entre paneles"
       ]
     }
   ]
