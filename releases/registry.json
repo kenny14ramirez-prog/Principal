@@ -1,18 +1,6 @@
 {
-  "updatedAt": "2026-11-28T20:44:00.737Z",
+  "updatedAt": "2026-11-28T21:01:27.774Z",
   "entries": [
-    {
-      "id": "1.0.350-critical",
-      "version": "v1.0.350",
-      "semver": "1.0.350",
-      "type": "critical",
-      "message": "Asistente IA: contexto dinamico para paginas web-embed (WhatsApp, Spotify, DIAN, etc.)",
-      "publishedAt": "2026-11-24T12:57:59.976Z",
-      "installMode": "auto",
-      "changelog": [
-        "Asistente IA: contexto dinamico para paginas web-embed (WhatsApp, Spotify, DIAN, etc.)"
-      ]
-    },
     {
       "id": "1.0.351-critical",
       "version": "v1.0.351",
@@ -355,6 +343,19 @@
       "installMode": "auto",
       "changelog": [
         "Super Admin: tema visual unificado (blanco), botón Volver a la consola en despliegue, navegación entre paneles"
+      ]
+    },
+    {
+      "id": "1.0.375-critical",
+      "version": "v1.0.375",
+      "semver": "1.0.375",
+      "type": "critical",
+      "message": "Fix: CrozzoSanitize cargado temprano en index.html (antes de scripts que lo usan); evita 'CrozzoSanitize is not defined'",
+      "publishedAt": "2026-11-28T21:01:27.774Z",
+      "installMode": "auto",
+      "changelog": [
+        "Fix: CrozzoSanitize cargado temprano en index.html (antes de scripts que lo usan)",
+        "evita 'CrozzoSanitize is not defined'"
       ]
     }
   ]
