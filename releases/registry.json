@@ -1,18 +1,6 @@
 {
-  "updatedAt": "2026-11-28T20:35:41.242Z",
+  "updatedAt": "2026-11-28T20:44:00.737Z",
   "entries": [
-    {
-      "id": "1.0.349-critical",
-      "version": "v1.0.349",
-      "semver": "1.0.349",
-      "type": "critical",
-      "message": "Alertas a campana de notificaciones (no banners flotantes)",
-      "publishedAt": "2026-11-24T12:56:24.806Z",
-      "installMode": "auto",
-      "changelog": [
-        "Alertas a campana de notificaciones (no banners flotantes)"
-      ]
-    },
     {
       "id": "1.0.350-critical",
       "version": "v1.0.350",
@@ -355,6 +343,18 @@
       "installMode": "auto",
       "changelog": [
         "Super Admin: consola visual unificada (tema claro), botón Volver a la consola en centro de despliegue, navegación entre paneles"
+      ]
+    },
+    {
+      "id": "1.0.374-critical",
+      "version": "v1.0.374",
+      "semver": "1.0.374",
+      "type": "critical",
+      "message": "Super Admin: tema visual unificado (blanco), botón Volver a la consola en despliegue, navegación entre paneles",
+      "publishedAt": "2026-11-28T20:44:00.737Z",
+      "installMode": "auto",
+      "changelog": [
+        "Super Admin: tema visual unificado (blanco), botón Volver a la consola en despliegue, navegación entre paneles"
       ]
     }
   ]

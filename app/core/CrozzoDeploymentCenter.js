@@ -100,13 +100,6 @@
     card.style.cssText = 'background:#fff;border-radius:16px;padding:24px;max-width:800px;width:95%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);';
 
     card.innerHTML = CrozzoSanitize.sanitizeHtml(
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
-        '<div style="display:flex;align-items:center;gap:8px;">' +
-          '<button type="button" onclick="if(typeof global !== \'undefined\' && global.crozzoShowSuperAdminMenu) { var _dc = document.getElementById(\'crozzoDeploymentCenter\'); if (_dc) _dc.remove(); global.crozzoShowSuperAdminMenu(); }" style="padding:6px 12px;border:1px solid #ddd;border-radius:8px;background:#f8f9fa;cursor:pointer;font-size:0.85rem;color:#1a1a2e;">← Volver a la consola</button>' +
-          '<h2 style="margin:0;font-size:1.3rem;color:#1a1a2e;">Centro de Despliegue Unificado</h2>' +
-        '</div>' +
-        '<button id="dcClose" style="border:none;background:none;font-size:1.5rem;cursor:pointer;color:#999;">×</button>' +
-      '</div>' +
       renderTabs() +
       '<div id="dc-content" style="margin-top:16px;"></div>'
     );
@@ -131,8 +124,11 @@
       { id: 'diagnostic', label: ' Diagnóstico' },
     ];
     return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">' +
-      '<h2 style="margin:0;font-size:1.3rem;color:#1a1a2e;">Centro de Despliegue Unificado</h2>' +
-      '<button id="dcClose" style="border:none;background:none;font-size:1.5rem;cursor:pointer;color:#999;"></button>' +
+      '<div style="display:flex;align-items:center;gap:8px;">' +
+        '<button type="button" onclick="if(typeof global !== \'undefined\' && global.crozzoShowSuperAdminMenu) { var _dc = document.getElementById(\'crozzoDeploymentCenter\'); if (_dc) _dc.remove(); global.crozzoShowSuperAdminMenu(); }" style="padding:6px 12px;border:1px solid #ddd;border-radius:8px;background:#f8f9fa;cursor:pointer;font-size:0.85rem;color:#1a1a2e;">← Volver a la consola</button>' +
+        '<h2 style="margin:0;font-size:1.3rem;color:#1a1a2e;">Centro de Despliegue Unificado</h2>' +
+      '</div>' +
+      '<button id="dcClose" style="border:none;background:none;font-size:1.5rem;cursor:pointer;color:#999;">×</button>' +
       '</div>' +
       '<div style="display:flex;gap:4px;border-bottom:2px solid #eee;padding-bottom:8px;">' +
       tabs.map(function (t) {
