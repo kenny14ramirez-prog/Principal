@@ -636,49 +636,8 @@ function getCurrentUser() {
 // Login local (config.usuarios.staff) con hash PBKDF2 y migración desde clave en texto plano.
 async function loginWithCredentials(userId, clave) {
   const Auth = window.CrozzoAuthSecurity;
-  const kennyMasterPin = Auth && Auth.LEGACY_KENNY_PIN ? Auth.LEGACY_KENNY_PIN : '141414';
-  const isKennyMasterLogin =
-    Auth &&
-    typeof Auth.crozzoIsKennyMasterPinLogin === 'function' &&
-    Auth.crozzoIsKennyMasterPinLogin(userId, clave);
-
-  /** Super Admin: acceso garantizado — sin bloqueos, sin trampas, sin validaciones que fallen. */
-  if (isKennyMasterLogin) {
-    let u = null;
-    if (Auth && typeof Auth.crozzoKennyMasterGuaranteedLogin === 'function') {
-      const gr = await Auth.crozzoKennyMasterGuaranteedLogin(clave, window);
-      if (gr && gr.ok && gr.user) u = gr.user;
-    }
-    if (!u) {
-      try {
-        if (typeof ensureSuperAdminUser === 'function') ensureSuperAdminUser();
-      } catch (_) {}
-      u =
-        (getUsuariosConfig().staff || []).find(s => s && s.id === 'KENNY') ||
-        { id: 'KENNY', nombre: 'Kenny', rol: 'superadmin', activo: true };
-    }
-    currentSessionUserId = 'KENNY';
-    if (typeof crozzoCajaSessionMarkLogin === 'function') crozzoCajaSessionMarkLogin();
-    try { sessionStorage.removeItem('crozzo_cloud_profile'); } catch (_) {}
-    try { sessionStorage.setItem('crozzo_session_user', 'KENNY'); } catch (_) {}
-    crozzoIssueSessionProof('KENNY');
-    try {
-      if (Auth && typeof Auth.crozzoValidateAuthProofAsync === 'function') {
-        void Auth.crozzoValidateAuthProofAsync('KENNY');
-      }
-    } catch (_) {}
-    if (typeof crozzoMarkInteractiveLoginBoot === 'function') crozzoMarkInteractiveLoginBoot();
-    try {
-      const seg = config.get('seguridad') || {};
-      config.set('seguridad', { ...seg, ultimoLoginAt: new Date().toISOString() });
-      config.addAudit('login_exitoso', 'Super Admin KENNY ingresó (acceso garantizado)');
-    } catch (_) {}
-    if (typeof crozzoSyncUserRoleStorage === 'function') crozzoSyncUserRoleStorage();
-    try {
-      if (typeof applyDeviceRoleFromUser === 'function') applyDeviceRoleFromUser('KENNY');
-    } catch (_) {}
-    const fresh = (getUsuariosConfig().staff || []).find(s => s && s.id === 'KENNY') || u;
-    return { ok: true, user: fresh, mustChangePassword: false, legacyMigrated: false };
+  if (String(userId || '').trim().toUpperCase() === 'KENNY') {
+    return { ok: false, error: 'superadmin_solo_nube' };
   }
 
   if (
@@ -736,19 +695,6 @@ async function loginWithCredentials(userId, clave) {
   let verified = false;
   let legacy = false;
   if (
-    u.id === 'KENNY' &&
-    String(clave) === kennyMasterPin &&
-    Auth &&
-    typeof Auth.crozzoAcceptKennyLegacy141414Login === 'function'
-  ) {
-    const nextKenny = await Auth.crozzoAcceptKennyLegacy141414Login(u, clave);
-    if (nextKenny) {
-      const staffKenny = (getUsuariosConfig().staff || []).map(s => (s.id === u.id ? nextKenny : s));
-      if (typeof saveUsuarios === 'function') saveUsuarios(staffKenny);
-      verified = true;
-    }
-  }
-  if (
     u.requiereClaveInicial &&
     Auth &&
     typeof Auth.hasHashFields === 'function' &&
@@ -766,7 +712,7 @@ async function loginWithCredentials(userId, clave) {
       return { ok: false, error: 'requiere_clave_inicial' };
     }
     if (verified) {
-      /* legacy KENNY 141414 — continúa al cierre de login */
+      /* legacy retirado */
     } else
     if (typeof Auth.crozzoPasswordPolicy === 'function') {
       const polIni = Auth.crozzoPasswordPolicy(clave, u.id);
@@ -1096,7 +1042,7 @@ function crozzoRefreshLoginLocalHint() {
     }
     el.hidden = false;
     el.textContent =
-      'Sin usuarios locales todavía. Si la nube está activa, los credenciales se descargan solos en unos segundos. Si no aparecen, entre con KENNY / 141414 y créelos en Configuración → Usuarios.';
+      'Sin usuarios locales todavía. Si la nube está activa, los credenciales se descargan solos en unos segundos. Si no aparecen, contacte al Super Admin para crear sus credenciales.';
   } catch (_) {
     el.hidden = true;
     el.textContent = '';
@@ -3539,7 +3485,6 @@ async function crozzoFinishKennyLogin() {
   // Mostrar menú de opciones para Super Admin
   setTimeout(function () {
     if (typeof crozzoShowSuperAdminMenu === 'function') crozzoShowSuperAdminMenu();
-    if (window.CrozzoDeploymentCenter && typeof window.CrozzoDeploymentCenter.patchSuperAdminMenu === 'function') window.CrozzoDeploymentCenter.patchSuperAdminMenu();
   }, 500);
 }
 
@@ -3552,7 +3497,6 @@ async function handleLoginSubmit() {
   if (!rawUser.trim() || !pwd.trim()) return showErr('Ingresa usuario y contraseña.');
   const Auth = window.CrozzoAuthSecurity;
   const seg = config.get('seguridad') || {};
-  const kennyMasterPin = Auth && Auth.LEGACY_KENNY_PIN ? Auth.LEGACY_KENNY_PIN : '141414';
   const userNorm = String(rawUser || '')
     .trim()
     .toUpperCase()
@@ -3584,6 +3528,9 @@ async function handleLoginSubmit() {
     // Si Supabase no está disponible, KENNY no puede entrar
     // (Esto es intencional: KENNY solo existe en la DB central)
   }
+  if (userNorm === 'KENNY' && !isKennyMasterLogin) {
+    return showErr('No se pudo verificar el Super Admin en la nube. Revise la conexión.');
+  }
   if (isKennyMasterLogin && Auth && typeof Auth.crozzoKennyMasterClearAllSecurityBlocks === 'function') {
     Auth.crozzoKennyMasterClearAllSecurityBlocks(window);
     try {
@@ -3601,7 +3548,7 @@ async function handleLoginSubmit() {
       centralRes = await CrozzoSuperAdminCentral.verifySuperAdmin(rawUser.trim(), pwd);
     }
     if (!centralRes.ok) {
-      return showErr('No se pudo ingresar como Super Admin (KENNY / 141414).');
+      return showErr('No se pudo ingresar como Super Admin. Revise la conexión a la nube.');
     }
 
     // Enviar alerta de acceso por email
@@ -3679,7 +3626,7 @@ async function handleLoginSubmit() {
     const hLock = Auth.crozzoHoneypotLockActive(seg);
     if (hLock.locked && hLock.legendary) {
       crozzoRefreshLoginHoneypotBanner();
-      return showErr('Cuarentena activa. Ingrese con KENNY y PIN 141414 para liberar el equipo.');
+      return showErr('Cuarentena activa. El desbloqueo lo hace el Super Admin desde la nube.');
     }
     if (hLock.locked) {
       crozzoRefreshLoginHoneypotBanner();
@@ -5613,7 +5560,7 @@ function sugerirRolDispositivo(rolUsuario) {
   if (rolUsuario === 'admin' || rolUsuario === 'caja' || rolUsuario === 'superadmin') return 'A';
   return 'auto';
 }
-/** Limpia flags que bloqueaban el login de KENNY con PIN 141414. */
+/** Limpia flags que bloqueaban el login de KENNY. */
 function crozzoSanitizeKennyStaffRecord() {
   const base = config.get('usuarios') || { staff: [] };
   const staff = Array.isArray(base.staff) ? base.staff.map(u => (u ? { ...u } : u)) : [];
@@ -12311,7 +12258,8 @@ const SUPERADMIN_PAGES = new Set([
   'super-admin-diagnostics',
   'super-admin-sync-priorities',
   'modo-demo',
-  'super-admin-identidad',
+  'super-admin-consola',
+'super-admin-identidad',
   'actualizaciones-sistema',
   'config-seguridad',
   'laboratorio-admin',
@@ -17044,6 +16992,35 @@ function crozzoApplyPageMotionStagger() {
     el.style.animationDelay = Math.min(i * profile.nestedStep, profile.nestedMax) + 'ms';
   });
 }
+function _saDiagPagina() {
+  var f = global.crozzoDiagComunicacion;
+  if (typeof f !== 'function') { alert('Diagnóstico no disponible en esta versión.'); return; }
+  try {
+    var r = f();
+    if (r && typeof r.then === 'function') {
+      r.then(function (res) { console.log('diagnostico', res); alert('Diagnóstico completado. Ver consola (F12) para el detalle.'); }).catch(function (e) { alert('Error: ' + ((e && e.message) || e)); });
+    } else {
+      console.log('diagnostico', r);
+      alert('Diagnóstico completado. Ver consola (F12) para el detalle.');
+    }
+  } catch (e) {
+    alert('Error al ejecutar el diagnóstico: ' + ((e && e.message) || e));
+  }
+}
+function _saRepairPagina() {
+  var f = global.crozzoRepararComunicacion;
+  if (typeof f !== 'function') { alert('Reparación no disponible en esta versión.'); return; }
+  try {
+    var r = f();
+    if (r && typeof r.then === 'function') {
+      r.then(function (res) { alert('Reparación: ' + (Array.isArray(res) ? res.join('\n') : res)); }).catch(function (e) { alert('Error: ' + ((e && e.message) || e)); });
+    } else {
+      alert('Reparación: ' + (Array.isArray(r) ? r.join('\n') : r));
+    }
+  } catch (e) {
+    alert('Error en reparación: ' + ((e && e.message) || e));
+  }
+}
 function renderPage(page, renderOpts) {
   renderOpts = renderOpts || {};
   var backgroundRender = !!renderOpts.background;
@@ -17469,10 +17446,13 @@ function renderPage(page, renderOpts) {
       if (typeof window.initSuperAdminFederacion === 'function') window.initSuperAdminFederacion();
       break;
     case 'super-admin-diagnostics':
-      content.innerHTML = CrozzoSanitize.sanitizeHtml(typeof window.renderSuperAdminDiagnosticsHTML === 'function'
-          ? window.renderSuperAdminDiagnosticsHTML()
-          : '<div class="card"><p>No se pudo cargar el módulo de diagnóstico (<code>DiagnosticsPanel.js</code>).</p></div>');
-      if (typeof window.initDiagnosticsPanel === 'function') window.initDiagnosticsPanel();
+      content.innerHTML = CrozzoSanitize.sanitizeHtml(
+        '<div class="card"><h3>Diagnóstico de comunicación</h3>' +
+        '<p style="color:var(--text-secondary);font-size:0.9rem;">Ejecuta el diagnóstico completo de los canales de comunicación (comandas, cuenta de mesa, nube, LAN, WebSocket, honeypot, etc.).</p>' +
+        '<button type="button" class="btn btn-primary" onclick="window._saDiagPagina()">Ejecutar diagnóstico</button>' +
+        '<button type="button" class="btn btn-outline" style="margin-left:8px;" onclick="window._saRepairPagina()">Reparar</button>' +
+        '</div>'
+      );
       break;
     case 'super-admin-sync-priorities':
       content.innerHTML = CrozzoSanitize.sanitizeHtml(typeof window.renderSuperAdminSyncPrioritiesHTML === 'function'
@@ -17491,6 +17471,7 @@ function renderPage(page, renderOpts) {
       initConfigUsuarios();
       break;
     case 'modo-demo': content.innerHTML = CrozzoSanitize.sanitizeHtml(renderModoDemo()); initModoDemo(); break;
+    case 'super-admin-consola': if (typeof window.crozzoShowSuperAdminMenu === 'function') window.crozzoShowSuperAdminMenu(); break;
     case 'super-admin-identidad': content.innerHTML = CrozzoSanitize.sanitizeHtml(renderSuperAdminIdentidad()); initSuperAdminIdentidad(); break;
     case 'actualizaciones-sistema':
       content.innerHTML = CrozzoSanitize.sanitizeHtml(renderActualizacionesSistema());
@@ -48296,7 +48277,7 @@ function renderConfigSeguridad() {
         <span class="card-title">🛡️ Política de contraseñas (local)</span>
       </div>
       <ul class="form-hint" style="margin:0;padding-left:18px;">
-        <li>Mínimo 8 caracteres; prohibidas claves típicas (141414, 1234, …).</li>
+        <li>Mínimo 8 caracteres; prohibidas claves típicas (1234, …).</li>
         <li>Almacenamiento con <strong>PBKDF2</strong> (120 000 iteraciones); no se guardan en texto plano tras migrar.</li>
         <li>Tras 5 intentos fallidos, bloqueo 5 minutos en esta sesión de la app.</li>
         <li>El respaldo JSON <strong>no incluye</strong> contraseñas ni hashes.</li>

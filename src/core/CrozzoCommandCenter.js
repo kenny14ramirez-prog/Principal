@@ -170,6 +170,22 @@
           }
         },
       });
+
+      out.push({
+        id: 'action:superadmin-console',
+        group: 'Acciones',
+        glyph: '',
+        label: 'Consola Super Admin',
+        hint: 'Super Admin',
+        keywords: 'superadmin consola negocios despliegue honeypot auditoria',
+        run: function () {
+          if (typeof global.crozzoShowSuperAdminMenu === 'function') {
+            global.crozzoShowSuperAdminMenu();
+          } else {
+            toast('Consola Super Admin no disponible', 'warning');
+          }
+        },
+      });
     }
 
     out.push({

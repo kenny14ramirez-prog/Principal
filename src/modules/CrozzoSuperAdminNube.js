@@ -102,7 +102,7 @@
       tables: 'proveedores, recepciones, facturas, materias_primas, usuarios, configuracion',
       depends: 'Scripts 1 y 2',
       modules: 'Centro compras, recepción facturas, QyC, oficina',
-      steps: ['Crea bucket oficina-docs al final del script', 'Usuario admin QyC PIN 141414 (cambiar en app)'],
+      steps: ['Crea bucket oficina-docs al final del script', 'Usuario admin QyC: clave inicial definida en la nube (cambiar en app)'],
       errors: ['facturas_metodo_pago_chk → ejecute script 5 (fix tarjeta)'],
     },
     storage: {

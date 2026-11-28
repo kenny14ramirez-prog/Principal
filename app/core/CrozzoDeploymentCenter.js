@@ -718,38 +718,10 @@
     }
   };
 
-  // ── Integración con menú Super Admin ─────────────────────────────
-  function patchSuperAdminMenu() {
-    var menu = document.getElementById('crozzoSuperAdminMenu');
-    if (!menu) return;
-    if (document.getElementById('dc-menu-btn')) return;
-    var card = menu.querySelector('div[style*="max-width"]');
-    if (!card) return;
-    var btns = card.querySelector('div[style*="flex-direction:column"]');
-    if (!btns) return;
-    var btn = document.createElement('button');
-    btn.id = 'dc-menu-btn';
-    btn.style.cssText = 'padding:14px 20px;border:1px solid #e0e0e0;border-radius:10px;background:#f8f9fa;cursor:pointer;font-size:1rem;text-align:left;';
-    btn.innerHTML = CrozzoSanitize.sanitizeHtml('<strong>Centro de Despliegue</strong><br><span style="font-size:0.8rem;color:#888;">Asistente unificado: despliegue, solución de problemas, diagnóstico.</span>');
-    btn.onclick = function () { abrir(); };
-    var cerrar = document.getElementById('samCerrar');
-    if (cerrar && cerrar.parentElement) {
-      cerrar.parentElement.insertBefore(btn, cerrar);
-    } else {
-      btns.appendChild(btn);
-    }
-  }
-
-  var observer = new MutationObserver(function () { patchSuperAdminMenu(); });
-  if (typeof document !== 'undefined') {
-    observer.observe(document.body || document.documentElement, { childList: true, subtree: true });
-  }
-
   // ── API pública ──────────────────────────────────────────────────
   global.CrozzoDeploymentCenter = {
     abrir: abrir,
     cerrar: cerrar,
-    patchSuperAdminMenu: patchSuperAdminMenu,
     DEPLOY_STEPS: DEPLOY_STEPS,
     BUSINESS_TYPES: BUSINESS_TYPES,
     PRINTER_DB: PRINTER_DB,

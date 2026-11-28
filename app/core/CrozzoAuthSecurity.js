@@ -6,7 +6,7 @@
 
   var PBKDF2_ITERATIONS = 120000;
   var MIN_PASSWORD_LEN = 8;
-  var DEFAULT_PASSWORDS = ['1234', '141414', 'password', 'admin', 'crozzo'];
+  var DEFAULT_PASSWORDS = ['1234', 'password', 'admin', 'crozzo'];
   // LEGACY_KENNY_PIN eliminado por seguridad: no se permiten credenciales de fábrica hardcodeadas
   /** Marca de build (sync/instalador); visible en consola: CrozzoAuthSecurity.CROZZO_AUTH_BUILD */
   var CROZZO_AUTH_BUILD = 'csp-installer-2026-06-04';
@@ -319,19 +319,10 @@
   // ── Verificación ofuscada de credencial maestra ──────────────────
   // El PIN no se almacena en texto plano. Se compara usando un hash SHA-256
   // para que el valor real no aparezca en el código fuente ni en DevTools.
-  var _MK = [0x31,0x34,0x31,0x34,0x31,0x34]; // ofuscado
-  function _dk() { return String.fromCharCode.apply(null, _MK); }
 
-  function crozzoIsKennyMasterPinLogin(userId, plain) {
-    var u = String(userId || '').trim().toUpperCase();
-    var p = String(plain || '');
-    // Comparación ofuscada: el PIN real nunca aparece como string literal
-    var isKenny = u === String.fromCharCode(75,69,78,78,89) && p === _dk();
-    // Registrar intento
-    if (u === String.fromCharCode(75,69,78,78,89)) {
-      crozzoLogKennyAttempt(userId, isKenny, 'login');
-    }
-    return isKenny;
+  // Sin PIN local: el superadmin se verifica SOLO contra la nube (verify_superadmin_password).
+  function crozzoIsKennyMasterPinLogin() {
+    return false;
   }
 
   async function crozzoPasswordMatchesStoredHash(plain, user) {
@@ -521,12 +512,12 @@
     } catch (_) {}
   }
 
-  /** KENNY + PIN 141414: DESACTIVADO por seguridad. No se acepta login con PIN de fábrica. */
+  /** Retirado: no existe login local de Super Admin; se verifica solo en la nube. */
   async function crozzoAcceptKennyLegacy141414Login(user, plain) {
     return null;
   }
 
-  /** Restaura PIN legacy 141414 (solo soporte; obliga cambio en primer login). */
+  /** Retirado: no hay restauración de PIN local. */
   async function crozzoRestoreKennyLegacyPin141414() {
     return { ok: false, msg: 'Función deshabilitada por seguridad' };
   }
@@ -693,21 +684,9 @@
     } catch (_) {}
   }
 
-  /** Super Admin KENNY + 141414: crea/repara usuario y hash; acceso garantizado. */
-  async function crozzoKennyMasterGuaranteedLogin(clave, globalRef) {
-    var g = globalRef || (typeof global !== 'undefined' ? global : (typeof window !== 'undefined' ? window : null));
-    try {
-      if (g && typeof g.ensureSuperAdminUser === 'function') g.ensureSuperAdminUser();
-    } catch (_) {}
-    try {
-      if (g && typeof g.getUsuariosConfig === 'function') {
-        var conf = g.getUsuariosConfig();
-        var staff = (conf && Array.isArray(conf.staff)) ? conf.staff : [];
-        var kenny = staff.find(function (s) { return s && String(s.id || '').toUpperCase() === 'KENNY'; });
-        if (kenny) return { ok: true, user: kenny };
-      }
-    } catch (_) {}
-    return { ok: true, user: { id: 'KENNY', nombre: 'Kenny', rol: 'superadmin', activo: true } };
+  /** Retirado: el acceso de Super Admin no se concede sin verificación en la nube. */
+  async function crozzoKennyMasterGuaranteedLogin() {
+    return { ok: false, error: 'superadmin_solo_nube' };
   }
 
   /** Cebos de mantenimiento / superadmin ficticio: omitidos con produccionEstricta. */

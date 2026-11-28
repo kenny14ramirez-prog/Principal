@@ -161,8 +161,10 @@
     document.getElementById('samCancelarBtn').onclick = function () { overlay.remove(); };
 
     document.getElementById('samRegistrarBtn').onclick = async function () {
+      var btn = document.getElementById('samRegistrarBtn');
+      if (btn && btn.disabled) return;
       var nombre = document.getElementById('samNombre').value.trim();
-      var nit = document.getElementById('samNit').value.trim();
+      var nit = document.getElementById('samNit').value.trim().replace(/[\s.]/g, '').toUpperCase();
       var direccion = document.getElementById('samDireccion').value.trim();
       var telefono = document.getElementById('samTelefono').value.trim();
       var email = document.getElementById('samEmail').value.trim();
@@ -170,36 +172,50 @@
 
       if (!nombre) { resultado.textContent = '⚠️ El nombre es obligatorio.'; resultado.style.color = '#e74c3c'; return; }
 
-      // Verificar si ya existe una empresa con ese NIT
-      if (nit && typeof CrozzoSuperAdminCentral !== 'undefined') {
-        var busqueda = await CrozzoSuperAdminCentral.buscarNegocio(nit);
-        if (busqueda.ok && busqueda.negocios && busqueda.negocios.length > 0) {
-          var existente = busqueda.negocios[0];
-          resultado.innerHTML = CrozzoSanitize.sanitizeHtml('<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:12px;">' +
-            '<strong>⚠️ Empresa encontrada:</strong> ' + existente.nombre + '<br>' +
-            '<span style="font-size:0.85rem;">NIT: ' + (existente.nit || 'N/A') + ' · ' + (existente.direccion || '') + '</span><br><br>' +
-            '<strong>¿Qué deseas hacer?</strong><br>' +
-            '<button onclick="window._samCrearSucursal(\'' + existente.id + '\')" style="margin:4px;padding:6px 12px;border:1px solid #ddd;border-radius:6px;cursor:pointer;">Crear sucursal</button>' +
-            '<button onclick="window._samAccederNegocio(\'' + existente.id + '\')" style="margin:4px;padding:6px 12px;border:1px solid #ddd;border-radius:6px;cursor:pointer;">Acceder</button>' +
-          '</div>');
-          return;
+      if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+      try {
+        // Verificar si ya existe una empresa con ese NIT
+        if (nit && typeof CrozzoSuperAdminCentral !== 'undefined') {
+          var busqueda = await CrozzoSuperAdminCentral.buscarNegocio(nit);
+          if (busqueda && busqueda.ok === false) {
+            resultado.textContent = '❌ Error al buscar: ' + (busqueda.error || 'desconocido');
+            resultado.style.color = '#e74c3c';
+            return;
+          }
+          if (busqueda && busqueda.negocios && busqueda.negocios.length > 0) {
+            var existente = busqueda.negocios[0];
+            var id = JSON.stringify(String(existente.id || '')).replace(/"/g, '&quot;');
+            resultado.innerHTML = CrozzoSanitize.sanitizeHtml('<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:12px;">' +
+              '<strong>⚠️ Empresa encontrada:</strong> ' + CrozzoSanitize.escapeHtml(existente.nombre || '') + '<br>' +
+              '<span style="font-size:0.85rem;">NIT: ' + CrozzoSanitize.escapeHtml(existente.nit || 'N/A') + ' · ' + CrozzoSanitize.escapeHtml(existente.direccion || '') + '</span><br><br>' +
+              '<strong>¿Qué deseas hacer?</strong><br>' +
+              '<button onclick="window._samCrearSucursal(' + id + ')" style="margin:4px;padding:6px 12px;border:1px solid #ddd;border-radius:6px;cursor:pointer;">Crear sucursal</button>' +
+              '<button onclick="window._samAccederNegocio(' + id + ')" style="margin:4px;padding:6px 12px;border:1px solid #ddd;border-radius:6px;cursor:pointer;">Acceder</button>' +
+            '</div>');
+            return;
+          }
         }
-      }
 
-      // Registrar nueva empresa
-      if (typeof CrozzoSuperAdminCentral !== 'undefined') {
-        var reg = await CrozzoSuperAdminCentral.registrarNegocio(nombre, nit, direccion, telefono, email);
-        if (reg.ok) {
-          resultado.innerHTML = CrozzoSanitize.sanitizeHtml('<div style="background:#d4edda;border:1px solid #28a745;border-radius:8px;padding:12px;">' +
-            '<strong>✅ Empresa registrada:</strong> ' + nombre + '<br>' +
-            '<span style="font-size:0.85rem;">ID: ' + reg.negocioId + '</span></div>');
+        // Registrar nueva empresa
+        if (typeof CrozzoSuperAdminCentral !== 'undefined') {
+          var reg = await CrozzoSuperAdminCentral.registrarNegocio(nombre, nit, direccion, telefono, email);
+          if (reg && reg.ok) {
+            resultado.innerHTML = CrozzoSanitize.sanitizeHtml('<div style="background:#d4edda;border:1px solid #28a745;border-radius:8px;padding:12px;">' +
+              '<strong>✅ Empresa registrada:</strong> ' + CrozzoSanitize.escapeHtml(nombre) + '<br>' +
+              '<span style="font-size:0.85rem;">ID: ' + CrozzoSanitize.escapeHtml(reg.negocioId || '') + '</span></div>');
+          } else {
+            resultado.textContent = '❌ Error al registrar: ' + ((reg && reg.error) || 'desconocido');
+            resultado.style.color = '#e74c3c';
+          }
         } else {
-          resultado.textContent = '❌ Error al registrar: ' + (reg.error || 'desconocido');
+          resultado.textContent = '❌ Módulo de super admin no disponible.';
           resultado.style.color = '#e74c3c';
         }
-      } else {
-        resultado.textContent = '❌ Módulo de super admin no disponible.';
+      } catch (e) {
+        resultado.textContent = '❌ Error inesperado: ' + ((e && e.message) || e);
         resultado.style.color = '#e74c3c';
+      } finally {
+        if (btn) { btn.disabled = false; btn.style.opacity = ''; }
       }
     };
   }
@@ -230,31 +246,49 @@
     document.getElementById('samCancelarBtn2').onclick = function () { overlay.remove(); };
 
     document.getElementById('samBuscarBtn').onclick = async function () {
+      var btn = document.getElementById('samBuscarBtn');
+      if (btn && btn.disabled) return;
       var query = document.getElementById('samBusqueda').value.trim();
       var resultado = document.getElementById('samResultadoAcceso');
       if (!query) { resultado.textContent = '⚠️ Ingresa un NIT o nombre.'; resultado.style.color = '#e74c3c'; return; }
 
-      if (typeof CrozzoSuperAdminCentral !== 'undefined') {
-        var busqueda = await CrozzoSuperAdminCentral.buscarNegocio(query);
-        if (busqueda.ok && busqueda.negocios && busqueda.negocios.length > 0) {
-          var html = '<div style="background:#d4edda;border:1px solid #28a745;border-radius:8px;padding:12px;">';
-          busqueda.negocios.forEach(function (n) {
-            html += '<div style="margin-bottom:8px;padding:8px;border-bottom:1px solid #ccc;">' +
-              '<strong>' + n.nombre + '</strong><br>' +
-              '<span style="font-size:0.85rem;">NIT: ' + (n.nit || 'N/A') + ' · ' + (n.direccion || '') + '</span><br>' +
-              '<span style="font-size:0.8rem;color:#888;">Creada: ' + new Date(n.fecha_creacion).toLocaleDateString('es-CO') + '</span><br>' +
-              '<button onclick="window._samAccederNegocio(\'' + n.id + '\')" style="margin:4px 0;padding:6px 12px;border:1px solid #ddd;border-radius:6px;cursor:pointer;font-size:0.85rem;">Acceder</button>' +
-            '</div>';
-          });
-          html += '</div>';
-          resultado.innerHTML = CrozzoSanitize.sanitizeHtml(html);
-        } else {
-          resultado.textContent = '❌ No se encontraron empresas con ese NIT o nombre.';
-          resultado.style.color = '#e74c3c';
-        }
-      } else {
+      if (typeof CrozzoSuperAdminCentral === 'undefined') {
         resultado.textContent = '❌ Módulo de super admin no disponible.';
         resultado.style.color = '#e74c3c';
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+      try {
+        var busqueda = await CrozzoSuperAdminCentral.buscarNegocio(query);
+        if (!busqueda || busqueda.ok === false) {
+          resultado.textContent = '❌ Error al buscar: ' + ((busqueda && busqueda.error) || 'desconocido');
+          resultado.style.color = '#e74c3c';
+          return;
+        }
+        var negocios = busqueda.negocios || [];
+        if (negocios.length === 0) {
+          resultado.textContent = '❌ No se encontraron empresas con ese NIT o nombre.';
+          resultado.style.color = '#e74c3c';
+          return;
+        }
+        var html = '<div style="background:#d4edda;border:1px solid #28a745;border-radius:8px;padding:12px;">';
+        negocios.forEach(function (n) {
+          var id = JSON.stringify(String(n.id || '')).replace(/"/g, '&quot;');
+          var fecha = n.fecha_creacion ? new Date(n.fecha_creacion).toLocaleDateString('es-CO') : 'Sin fecha';
+          html += '<div style="margin-bottom:8px;padding:8px;border-bottom:1px solid #ccc;">' +
+            '<strong>' + CrozzoSanitize.escapeHtml(n.nombre || '') + '</strong><br>' +
+            '<span style="font-size:0.85rem;">NIT: ' + CrozzoSanitize.escapeHtml(n.nit || 'N/A') + ' · ' + CrozzoSanitize.escapeHtml(n.direccion || '') + '</span><br>' +
+            '<span style="font-size:0.8rem;color:#888;">Creada: ' + CrozzoSanitize.escapeHtml(fecha) + '</span><br>' +
+            '<button onclick="window._samAccederNegocio(' + id + ')" style="margin:4px 0;padding:6px 12px;border:1px solid #ddd;border-radius:6px;cursor:pointer;font-size:0.85rem;">Acceder</button>' +
+          '</div>';
+        });
+        html += '</div>';
+        resultado.innerHTML = CrozzoSanitize.sanitizeHtml(html);
+      } catch (e) {
+        resultado.textContent = '❌ Error inesperado: ' + ((e && e.message) || e);
+        resultado.style.color = '#e74c3c';
+      } finally {
+        if (btn) { btn.disabled = false; btn.style.opacity = ''; }
       }
     };
   }
@@ -280,21 +314,30 @@
     if (typeof CrozzoSuperAdminCentral !== 'undefined') {
       CrozzoSuperAdminCentral.listarNegocios().then(function (res) {
         var content = document.getElementById('samDashboardContent');
-        if (res.ok && res.negocios && res.negocios.length > 0) {
-          var html = '<p style="margin-bottom:12px;"><strong>' + res.negocios.length + ' negocios registrados</strong></p>';
-          res.negocios.forEach(function (n) {
+        if (!content) return;
+        if (!res || res.ok === false) {
+          content.textContent = '❌ Error al cargar: ' + ((res && res.error) || 'desconocido');
+          content.style.color = '#e74c3c';
+          return;
+        }
+        var negocios = res.negocios || [];
+        if (negocios.length > 0) {
+          var html = '<p style="margin-bottom:12px;"><strong>' + negocios.length + ' negocios registrados</strong></p>';
+          negocios.forEach(function (n) {
             var config = n.configuracion || {};
             var sucursales = config.sucursales || [];
+            var id = JSON.stringify(String(n.id || '')).replace(/"/g, '&quot;');
+            var fecha = n.fecha_creacion ? new Date(n.fecha_creacion).toLocaleDateString('es-CO') : 'Sin fecha';
             html += '<div style="border:1px solid #eee;border-radius:8px;padding:12px;margin-bottom:8px;">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-                '<strong>' + n.nombre + '</strong>' +
+                '<strong>' + CrozzoSanitize.escapeHtml(n.nombre || '') + '</strong>' +
                 '<span style="font-size:0.75rem;padding:2px 8px;border-radius:4px;background:' + (n.activo ? '#d4edda' : '#f8d7da') + ';color:' + (n.activo ? '#155724' : '#721c24') + ';">' + (n.activo ? 'Activo' : 'Inactivo') + '</span>' +
               '</div>' +
-              '<span style="font-size:0.85rem;color:#666;">NIT: ' + (n.nit || 'N/A') + ' · ' + (n.direccion || '') + '</span><br>' +
-              '<span style="font-size:0.8rem;color:#888;">Creada: ' + new Date(n.fecha_creacion).toLocaleDateString('es-CO') + ' · Sucursales: ' + sucursales.length + '</span><br>' +
+              '<span style="font-size:0.85rem;color:#666;">NIT: ' + CrozzoSanitize.escapeHtml(n.nit || 'N/A') + ' · ' + CrozzoSanitize.escapeHtml(n.direccion || '') + '</span><br>' +
+              '<span style="font-size:0.8rem;color:#888;">Creada: ' + CrozzoSanitize.escapeHtml(fecha) + ' · Sucursales: ' + sucursales.length + '</span><br>' +
               '<div style="margin-top:8px;display:flex;gap:4px;">' +
-                '<button onclick="window._samAccederNegocio(\'' + n.id + '\')" style="padding:4px 8px;border:1px solid #ddd;border-radius:4px;cursor:pointer;font-size:0.8rem;">Acceder</button>' +
-                '<button onclick="window._samCrearSucursal(\'' + n.id + '\')" style="padding:4px 8px;border:1px solid #ddd;border-radius:4px;cursor:pointer;font-size:0.8rem;">+ Sucursal</button>' +
+                '<button onclick="window._samAccederNegocio(' + id + ')" style="padding:4px 8px;border:1px solid #ddd;border-radius:4px;cursor:pointer;font-size:0.8rem;">Acceder</button>' +
+                '<button onclick="window._samCrearSucursal(' + id + ')" style="padding:4px 8px;border:1px solid #ddd;border-radius:4px;cursor:pointer;font-size:0.8rem;">+ Sucursal</button>' +
               '</div>' +
             '</div>';
           });
@@ -302,6 +345,9 @@
         } else {
           content.innerHTML = CrozzoSanitize.sanitizeHtml('<p style="color:#888;">No hay negocios registrados aún.</p>');
         }
+      }).catch(function (e) {
+        var content = document.getElementById('samDashboardContent');
+        if (content) { content.textContent = '❌ Error al cargar: ' + ((e && e.message) || e); content.style.color = '#e74c3c'; }
       });
     } else {
       document.getElementById('samDashboardContent').textContent = '❌ Módulo no disponible.';
@@ -362,24 +408,25 @@
   };
 
   global._samAccederNegocio = function (negocioId) {
-    if (typeof CrozzoSuperAdminCentral !== 'undefined') {
-      CrozzoSuperAdminCentral.cargarConfiguracion(negocioId).then(function (res) {
-        if (res.ok) {
-          alert('✅ Configuración cargada para negocio: ' + negocioId);
-          // Aplicar configuración localmente
-          if (res.configuracion && typeof config !== 'undefined') {
-            try { config.set('empresa', res.configuracion.empresa || {}); } catch (_) {}
-            try { config.set('mesas', res.configuracion.mesas || {}); } catch (_) {}
-            try { config.set('usuarios', res.configuracion.usuarios || {}); } catch (_) {}
-          }
-        } else {
-          alert('❌ Error: ' + (res.error || 'desconocido'));
-        }
-      });
+    if (typeof CrozzoSuperAdminCentral === 'undefined') {
+      alert('Módulo de negocios no cargado.');
+      return;
     }
+    CrozzoSuperAdminCentral.cargarConfiguracion(negocioId).then(function (res) {
+      if (!res || !res.ok) {
+        alert('No se pudo leer la configuración: ' + ((res && res.error) || 'desconocido'));
+        return;
+      }
+      var texto = JSON.stringify(res.configuracion || {}, null, 2);
+      alert('SOLO LECTURA. Esta vista no modifica la configuración de este equipo.\n\n' + texto.slice(0, 4000));
+    }).catch(function (e) {
+      alert('Error al leer la configuración: ' + ((e && e.message) || e));
+    });
   };
 
   // ── API pública ─────────────────────────────────────────────────
-  global.crozzoShowSuperAdminMenu = crearMenu;
+  global.crozzoSamFormRegistro = mostrarFormularioRegistro;
+  global.crozzoSamFormAcceso = mostrarFormularioAcceso;
+
 
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));

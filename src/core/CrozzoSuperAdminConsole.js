@@ -19,10 +19,6 @@
     var kpis = [];
     // Businesses
     try {
-      if (typeof global.listarNegocios === 'function') {
-        var neg = global.listarNegocios();
-        kpis.push({ label: 'Negocios', value: (neg && neg.length) || 0, icon: '🏢' });
-      }
     } catch (_) {}
     // Errors
     try {
@@ -96,63 +92,106 @@
     }
   }
 
+  global._saAbrirForm = function (tipo) {
+    var el = document.getElementById(CONSOLE_ID);
+    if (el) el.remove();
+    if (tipo === 'registro' && typeof global.crozzoSamFormRegistro === 'function') { global.crozzoSamFormRegistro(); return; }
+    if (tipo === 'acceso' && typeof global.crozzoSamFormAcceso === 'function') { global.crozzoSamFormAcceso(); return; }
+    alert('Formulario no disponible en esta versión.');
+  };
+
   function renderNegocios() {
-    var html = '<h3 style="margin:0 0 12px;">Negocios registrados</h3>';
-    try {
-      if (typeof global.listarNegocios === 'function') {
-        var negs = global.listarNegocios();
-        if (!negs || !negs.length) {
-          html += '<p style="color:#8a8a96;">No hay negocios registrados.</p>';
-        } else {
-          html += '<div style="display:flex;flex-direction:column;gap:8px;">';
-          negs.forEach(function (n) {
-            html += '<div style="border:1px solid #3a3a42;border-radius:8px;padding:12px;display:flex;justify-content:space-between;align-items:center;">' +
-              '<div><strong>' + (n.nombre || n.id) + '</strong><br><span style="font-size:0.8rem;color:#8a8a96;">NIT: ' + (n.nit || '—') + ' · ' + (n.sucursales || 0) + ' sucursales</span></div>' +
-              '<div style="display:flex;gap:6px;">' +
-                '<button type="button" class="btn btn-sm btn-outline" onclick="window._samAccederNegocio && window._samAccederNegocio(\'' + n.id + '\')">Acceder</button>' +
-                '<button type="button" class="btn btn-sm btn-outline" onclick="window._samCrearSucursal && window._samCrearSucursal(\'' + n.id + '\')">+ Sucursal</button>' +
-              '</div>' +
-            '</div>';
-          });
-          html += '</div>';
-        }
-      }
-    } catch (_) { html += '<p style="color:#6b6b78;">Error cargando negocios.</p>'; }
-    html += '<div style="margin-top:12px;display:flex;gap:8px;">' +
-      '<button type="button" class="btn btn-primary" onclick="window._samShowRegisterForm && window._samShowRegisterForm()">+ Registrar negocio</button>' +
-      '<button type="button" class="btn btn-outline" onclick="window._samShowAccessForm && window._samShowAccessForm()">Acceder a existente</button>' +
-    '</div>';
-    return html;
+    return '<h3 style="margin:0 0 12px;">Negocios registrados</h3>' +
+      '<div id="sa-negocios-lista"><p style="color:#8a8a96;">Cargando negocios…</p></div>' +
+      '<div style="margin-top:12px;display:flex;gap:8px;">' +
+        '<button type="button" class="btn btn-primary" onclick="window._saAbrirForm(\'registro\')">+ Registrar negocio</button>' +
+        '<button type="button" class="btn btn-outline" onclick="window._saAbrirForm(\'acceso\')">Acceder a existente</button>' +
+      '</div>';
   }
+  function saMensajeError(codigo) {
+    var mapa = {
+      no_token: 'Sesión de Super Admin expirada: vuelva a iniciar sesión.',
+      network_error: 'Sin conexión con la nube.',
+      list_failed: 'La nube rechazó la consulta. Revise las políticas de acceso.',
+    };
+    return mapa[codigo] || ('No se pudo cargar la lista (' + (codigo || 'desconocido') + ').');
+  }
+  function cargarNegocios() {
+    var cont = document.getElementById('sa-negocios-lista');
+    if (!cont) return;
+    var pintar = function (html) { cont.innerHTML = CrozzoSanitize.sanitizeHtml(html); };
+    if (typeof global.CrozzoSuperAdminCentral === 'undefined') {
+      pintar('<p style="color:#e74c3c;">Módulo de negocios no cargado.</p>');
+      return;
+    }
+    Promise.resolve(global.CrozzoSuperAdminCentral.listarNegocios()).then(function (res) {
+      if (!res || res.ok === false) {
+        pintar('<p style="color:#e74c3c;">' + CrozzoSanitize.escapeHtml(saMensajeError(res && res.error)) + '</p>');
+        return;
+      }
+      var lista = res.negocios || [];
+      if (!lista.length) {
+        pintar('<p style="color:#8a8a96;">No hay negocios registrados.</p>');
+        return;
+      }
+      var html = '';
+      lista.forEach(function (n) {
+        var id = JSON.stringify(String(n.id || '')).replace(/"/g, '&quot;');
+        html += '<div style="border:1px solid #3a3a42;border-radius:8px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">' +
+          '<div><strong>' + CrozzoSanitize.escapeHtml(n.nombre || n.id || '') + '</strong><br>' +
+          '<span style="font-size:0.8rem;color:#8a8a96;">NIT: ' + CrozzoSanitize.escapeHtml(n.nit || '—') + ' · ' +
+          CrozzoSanitize.escapeHtml(n.direccion || '') + '</span></div>' +
+          '<div style="display:flex;gap:4px;"><button type="button" class="btn btn-sm btn-outline" onclick="window._saVerNegocio(' + id + ')">Ver (solo lectura)</button>' +
+          '<button type="button" class="btn btn-sm btn-outline" onclick="window._samCrearSucursal && window._samCrearSucursal(' + id + ')">+ Sucursal</button></div>' +
+          '</div>';
+      });
+      pintar(html);
+    }).catch(function (e) {
+      pintar('<p style="color:#e74c3c;">' + CrozzoSanitize.escapeHtml('Error al cargar: ' + ((e && e.message) || e)) + '</p>');
+    });
+  }
+  global._saVerNegocio = function (id) {
+    if (typeof global._samAccederNegocio === 'function') global._samAccederNegocio(id);
+  };
 
   function renderDespliegue() {
-    if (typeof global.CrozzoDeploymentCenter !== 'undefined' && typeof global.CrozzoDeploymentCenter.abrir === 'function') {
-      // Open deployment center in a nested way
-      return '<p style="color:#8a8a96;">Use el botón "Centro de Despliegue" en el menú original o presione Ctrl+K → "Despliegue".</p>' +
-        '<button type="button" class="btn btn-primary" onclick="if(window.CrozzoDeploymentCenter) window.CrozzoDeploymentCenter.abrir()">Abrir Centro de Despliegue</button>';
-    }
-    return '<p>Módulo de despliegue no disponible.</p>';
+    return '<p style="color:#b8b8c2;">Versiones, diagnóstico y despliegue de la plataforma.</p>' +
+      '<button type="button" class="btn btn-primary" onclick="window._saCerrarYAbrirDeploy()">Abrir centro de despliegue</button>';
   }
 
   function renderDiagnostico() {
-    var html = '<h3 style="margin:0 0 12px;">Diagnóstico del sistema</h3>';
-    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
-      '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoComunicacionDiag) window.CrozzoComunicacionDiag.run()">Ejecutar diagnóstico</button>' +
-      '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoDeploymentCenter) window.CrozzoDeploymentCenter.abrir()">Centro de despliegue</button>' +
-      '<button type="button" class="btn btn-outline" onclick="if(window.crozzoReadinessRun) window.crozzoReadinessRun()">Readiness</button>' +
-    '</div>';
-    // Show last diag result
-    try {
-      if (global.__crozzoLastDiag) {
-        var d = global.__crozzoLastDiag;
-        html += '<div style="background:#1f1f24;border-radius:8px;padding:12px;font-size:0.85rem;">' +
-          '<strong>Último diagnóstico:</strong> ' + (d.verdict || 'Sin veredicto') + '<br>' +
-          'Problemas: ' + (d.fails || 0) + ' · Advertencias: ' + (d.warns || 0) +
-        '</div>';
-      }
-    } catch (_) {}
-    return html;
+    return '<h3 style="margin:0 0 12px;">Diagnóstico del sistema</h3>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
+        '<button type="button" class="btn btn-outline" onclick="window._saDiag()">Ejecutar diagnóstico</button>' +
+        '<button type="button" class="btn btn-outline" onclick="window._saReadiness()">Readiness</button>' +
+        '<button type="button" class="btn btn-outline" onclick="window._saCerrarYAbrirDeploy()">Centro de despliegue</button>' +
+      '</div>' +
+      '<div id="sa-diag-out" style="font-size:0.85rem;color:#b8b8c2;"></div>';
   }
+  function saSalida(texto) {
+    var el = document.getElementById('sa-diag-out');
+    if (el) el.textContent = texto;
+  }
+  global._saDiag = function () {
+    var f = global.crozzoDiagComunicacion;
+    if (typeof f !== 'function') { saSalida('Diagnóstico no disponible en esta versión.'); return; }
+    try {
+      f();
+      saSalida('Diagnóstico ejecutado. Si no aparece un panel, revise la consola técnica (F12).');
+    } catch (e) {
+      saSalida('Error al ejecutar el diagnóstico: ' + ((e && e.message) || e));
+    }
+  };
+  global._saReadiness = function () {
+    var f = global.crozzoRunProductionReadiness;
+    if (typeof f !== 'function') { saSalida('Readiness no disponible en esta versión.'); return; }
+    try {
+      f();
+      saSalida('Readiness ejecutado.');
+    } catch (e) {
+      saSalida('Error en readiness: ' + ((e && e.message) || e));
+    }
+  };
 
   function renderHoneypot() {
     var html = '<h3 style="margin:0 0 12px;">Honeypot (trampa de ratas)</h3>';
@@ -165,10 +204,11 @@
           'Pantallas visitadas: ' + (st.visitedScreens ? st.visitedScreens.join(', ') : '—') + '<br>' +
           'Acciones: ' + (st.actionCount || 0) + ' · Alertas: ' + (st.alertCount || 0) +
         '</div>';
-        html += '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-          '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoHoneypotJaula) { var l = window.CrozzoHoneypotJaula.exportarLog(); console.log(l); alert(\'Log exportado a consola\'); }">Exportar log</button>' +
-          '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoHoneypotJaula) { window.CrozzoHoneypotJaula.limpiarLogs(); alert(\'Logs limpiados\'); }">Limpiar logs</button>' +
-          '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoHoneypotJaula) { window.CrozzoHoneypotJaula.desactivar(); alert(\'Jaula desactivada\'); }">Desactivar jaula</button>' +
+        html += '<div id="sa-honeypot-out" style="font-size:0.85rem;color:#b8b8c2;margin-bottom:8px;"></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoHoneypotJaula) { var l = window.CrozzoHoneypotJaula.exportarLog(); console.log(l); var e=document.getElementById(\'sa-honeypot-out\'); if(e) e.textContent=\'Log exportado a consola.\'; }">Exportar log</button>' +
+          '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoHoneypotJaula && prompt(\'Escriba CONFIRMAR para continuar\') === \'CONFIRMAR\') { window.CrozzoHoneypotJaula.limpiarLogs(); var e=document.getElementById(\'sa-honeypot-out\'); if(e) e.textContent=\'Logs limpiados.\'; }">Limpiar logs</button>' +
+          '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoHoneypotJaula && prompt(\'Escriba CONFIRMAR para continuar\') === \'CONFIRMAR\') { window.CrozzoHoneypotJaula.desactivar(); var e=document.getElementById(\'sa-honeypot-out\'); if(e) e.textContent=\'Jaula desactivada.\'; }">Desactivar jaula</button>' +
         '</div>';
       } else {
         html += '<p style="color:#6b6b78;">Módulo honeypot no disponible.</p>';
@@ -181,27 +221,28 @@
     var html = '<h3 style="margin:0 0 12px;">Asistente IA</h3>';
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
       '<button type="button" class="btn btn-primary" onclick="if(window.CrozzoAiAssistant) window.CrozzoAiAssistant.open()">Abrir asistente</button>' +
-      '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoAiActionRegistry) window.CrozzoAiActionRegistry.execute(\'reindex_rag\').then(function(r){alert(r.result||r);})">Reindexar docs</button>' +
+      '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoAiActionRegistry) { var e=document.getElementById(\'sa-ia-out\'); if(e) e.textContent=\'En curso…\'; window.CrozzoAiActionRegistry.execute(\'reindex_rag\').then(function(r){ if(e) e.textContent = (r && r.result) ? r.result : (r && r.error ? \'Error: \' + r.error : \'Completado\'); }).catch(function(err){ if(e) e.textContent = \'Error: \' + ((err&&err.message)||err); }); }">Reindexar docs</button>' +
       '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoAiDeviceProfile) alert(\'Tier: \' + window.CrozzoAiDeviceProfile.getTier() + \' | Modelo: \' + window.CrozzoAiDeviceProfile.recommendedModel(window.CrozzoAiDeviceProfile.getTier()))">Ver tier IA</button>' +
     '</div>';
     // Model manager mount point
-    html += '<div id="sa-ai-model-mgr" style="margin-top:12px;"></div>';
+    html += '<div id="sa-ia-out" style="font-size:0.85rem;color:#b8b8c2;margin-bottom:8px;"></div>' +
+      '<div id="sa-ai-model-mgr" style="margin-top:12px;"></div>';
     return html;
   }
 
   function renderIdentidad() {
-    return '<p style="color:#8a8a96;">Use el botón "Identidad y logos" en el menú original o presione Ctrl+K → "Identidad".</p>' +
-      '<button type="button" class="btn btn-outline" onclick="if(typeof navigateTo === \'function\') navigateTo(\'super-admin-identidad\')">Ir a Identidad</button>';
+    return '<p style="color:#b8b8c2;">Identidad y logos de la plataforma y de cada negocio.</p>' +
+      '<button type="button" class="btn btn-outline" onclick="window._saCerrarYNavegar(\'super-admin-identidad\')">Ir a Identidad</button>';
   }
 
   function renderAuditoria() {
-    return '<p style="color:#8a8a96;">Use el botón "Auditoría" en el menú original.</p>' +
-      '<button type="button" class="btn btn-outline" onclick="if(typeof navigateTo === \'function\') navigateTo(\'auditoria\')">Ir a Auditoría</button>';
+    return '<p style="color:#b8b8c2;">Eventos de auditoría de la plataforma.</p>' +
+      '<button type="button" class="btn btn-outline" onclick="window._saCerrarYNavegar(\'auditoria\')">Ir a Auditoría</button>';
   }
 
   function renderActualizaciones() {
-    return '<p style="color:#8a8a96;">Use el botón "Actualizaciones del sistema" en el menú original.</p>' +
-      '<button type="button" class="btn btn-outline" onclick="if(typeof navigateTo === \'function\') navigateTo(\'actualizaciones-sistema\')">Ir a Actualizaciones</button>';
+    return '<p style="color:#b8b8c2;">Estado y actualizaciones del sistema.</p>' +
+      '<button type="button" class="btn btn-outline" onclick="window._saCerrarYNavegar(\'actualizaciones-sistema\')">Ir a Actualizaciones</button>';
   }
 
   function wireTabs() {
@@ -210,16 +251,39 @@
     consoleEl.querySelectorAll('[data-sa-tab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         _activeTab = btn.getAttribute('data-sa-tab');
+        try { sessionStorage.setItem('crozzo_sa_tab', _activeTab); } catch (_) {}
         renderConsole();
       });
     });
   }
+
+  function cerrarConsola() {
+    try {
+      if (global.CrozzoTimers && typeof global.CrozzoTimers.clear === 'function') {
+        global.CrozzoTimers.clear('superAdminKpis');
+      }
+    } catch (_) {}
+    var el = document.getElementById(CONSOLE_ID);
+    if (el) el.remove();
+  }
+  global._saCerrarYNavegar = function (page) {
+    cerrarConsola();
+    if (typeof navigateTo === 'function') navigateTo(page);
+  };
+  global._saCerrarYAbrirDeploy = function () {
+    cerrarConsola();
+    if (global.CrozzoDeploymentCenter && typeof global.CrozzoDeploymentCenter.abrir === 'function') {
+      global.CrozzoDeploymentCenter.abrir();
+    }
+  };
 
   function renderConsole() {
     var existing = document.getElementById(CONSOLE_ID);
     if (existing) existing.remove();
     var overlay = document.createElement('div');
     overlay.id = CONSOLE_ID;
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;animation:saFadeIn .25s ease;';
     var styleEl = document.createElement('style');
     styleEl.textContent = '@keyframes saFadeIn{from{opacity:0}to{opacity:1}}' +
@@ -237,6 +301,7 @@
     overlay.appendChild(styleEl);
     var card = document.createElement('div');
     card.className = 'sa-card';
+    card.style.maxWidth = 'min(960px, 96vw)';
     card.innerHTML = CrozzoSanitize.sanitizeHtml(
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;position:relative;z-index:1;">' +
         '<div style="display:flex;align-items:center;gap:12px;">' +
@@ -256,6 +321,10 @@
     document.body.appendChild(overlay);
     document.getElementById('saClose').onclick = function () { overlay.remove(); };
     wireTabs();
+    if (_activeTab === 'negocios') cargarNegocios();
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); cerrarConsola(); }
+    }, { once: true });
     // Mount model manager if on IA tab
     if (_activeTab === 'ia') {
       try {
@@ -272,6 +341,12 @@
       if (typeof showToast === 'function') showToast('Solo Super Admin puede acceder.', 'warning');
       return;
     }
+    try {
+      var saved = sessionStorage.getItem('crozzo_sa_tab');
+      if (saved && ['negocios','despliegue','diagnostico','honeypot','ia','identidad','auditoria','actualizaciones'].indexOf(saved) >= 0) {
+        _activeTab = saved;
+      }
+    } catch (_) {}
     renderConsole();
   }
 

@@ -210,7 +210,7 @@
 
   function seedDemoLogin(userId, password) {
     var uid = String(userId || 'KENNY');
-    var pass = String(password || '141414');
+    var pass = String(password || '');
     return waitAppReady().then(function () {
       if (typeof global.loginWithCredentials !== 'function') {
         throw new Error('loginWithCredentials no disponible');

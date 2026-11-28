@@ -16,7 +16,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="crozzo-app-version" content="1.0.371">
+<meta name="crozzo-app-version" content="1.0.372">
 <meta name="crozzo-build-stamp" content="2026-10-31T23:38:19.307Z">
 <title>BONA origen � Sistema POS</title>
 <script>(function(){try{var user=false,t='bona-origen';try{user=localStorage.getItem('crozzo_theme_user_v1')==='1';}catch(_){}
@@ -40,6 +40,7 @@ document.documentElement.style.colorScheme=isLight?'light':(t?'dark':'light');
 <script src="core/CrozzoAuthSecurity.js"></script>
 <script src="core/CrozzoSuperAdminCentral.js"></script>
 <script src="core/CrozzoSuperAdminMenu.js"></script>
+<script src="core/CrozzoSuperAdminRegistry.js"></script>
 <script src="core/CrozzoSuperAdminConsole.js" defer></script>
 <script src="core/CrozzoSoporteCentral.js"></script>
 <script src="core/CrozzoMfaKenny.js"></script>
@@ -408,7 +409,8 @@ if (typeof crozzoApplyFormFactorClasses === 'function') crozzoApplyFormFactorCla
             <span class="nav-chevron" aria-hidden="true"><i data-lucide="chevron-down"></i></span>
           </button>
           <ul class="nav-group-items menu-items submenu" id="nav-group-super-admin" role="group" aria-labelledby="nav-toggle-super-admin">
-            <li><div class="nav-item menu-item" data-page="config-dian" data-menu="config-dian" role="button" tabindex="0"><span class="nav-icon" aria-hidden="true"><i data-lucide="landmark"></i></span><span class="nav-item-label">Config. DIAN</span></div></li>
+                        <li><div class="nav-item menu-item" data-page="super-admin-consola" data-menu="super-admin-consola" role="button" tabindex="0"><span class="nav-icon" aria-hidden="true"><i data-lucide="shield"></i></span><span class="nav-item-label">Consola Super Admin</span></div></li>
+<li><div class="nav-item menu-item" data-page="config-dian" data-menu="config-dian" role="button" tabindex="0"><span class="nav-icon" aria-hidden="true"><i data-lucide="landmark"></i></span><span class="nav-item-label">Config. DIAN</span></div></li>
             <li><div class="nav-item menu-item" data-page="config-certificado" data-menu="certificado-p12" role="button" tabindex="0"><span class="nav-icon" aria-hidden="true"><i data-lucide="key-round"></i></span><span class="nav-item-label">Certificado .p12</span></div></li>
             <li><div class="nav-item menu-item" data-page="config-proveedor" data-menu="proveedor" role="button" tabindex="0"><span class="nav-icon" aria-hidden="true"><i data-lucide="plug"></i></span><span class="nav-item-label">Proveedor FE</span></div></li>
             <li><div class="nav-item menu-item" data-page="super-admin-nube" data-menu="config-nube-global" role="button" tabindex="0"><span class="nav-icon" aria-hidden="true"><i data-lucide="cloud"></i></span><span class="nav-item-label">Nube global</span></div></li>
@@ -1186,7 +1188,7 @@ if (typeof crozzoApplyFormFactorClasses === 'function') crozzoApplyFormFactorCla
       <input type="password" class="form-input" id="forcePasswordConfirm" autocomplete="new-password" minlength="8">
     </div>
     <div class="user-password-error" id="forcePasswordError" hidden role="alert"></div>
-    <p class="form-hint" style="margin:8px 0 0;">M�nimo 8 caracteres. No use 141414, 1234 ni palabras obvias.</p>
+    <p class="form-hint" style="margin:8px 0 0;">M�nimo 8 caracteres. No use 1234 ni palabras obvias.</p>
     <div class="user-password-actions">
       <button type="button" class="btn btn-outline" onclick="crozzoCancelForcePasswordChange()">Cerrar sesi�n</button>
       <button type="button" class="btn btn-primary" onclick="crozzoSubmitForcePasswordChange()">Guardar y continuar</button>

@@ -1,18 +1,6 @@
 {
-  "updatedAt": "2026-11-27T20:18:04.370Z",
+  "updatedAt": "2026-11-28T19:58:45.379Z",
   "entries": [
-    {
-      "id": "1.0.347-critical",
-      "version": "v1.0.347",
-      "semver": "1.0.347",
-      "type": "critical",
-      "message": "Integrar IA por todo el sistema: contexto por pagina, auto-analisis, chips inline",
-      "publishedAt": "2026-11-24T12:51:23.959Z",
-      "installMode": "auto",
-      "changelog": [
-        "Integrar IA por todo el sistema: contexto por pagina, auto-analisis, chips inline"
-      ]
-    },
     {
       "id": "1.0.348-critical",
       "version": "v1.0.348",
@@ -355,6 +343,18 @@
       "installMode": "auto",
       "changelog": [
         "Fix CI: clippy errors (type_complexity, question_mark, is_multiple_of), maps frescos, verificacion multiplataforma sin macOS"
+      ]
+    },
+    {
+      "id": "1.0.372-critical",
+      "version": "v1.0.372",
+      "semver": "1.0.372",
+      "type": "critical",
+      "message": "Super Admin: consola funcional, botones conectados, formularios seguros, registro de acciones, accesibilidad y responsive",
+      "publishedAt": "2026-11-28T19:58:45.379Z",
+      "installMode": "auto",
+      "changelog": [
+        "Super Admin: consola funcional, botones conectados, formularios seguros, registro de acciones, accesibilidad y responsive"
       ]
     }
   ]

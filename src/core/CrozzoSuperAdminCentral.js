@@ -242,7 +242,8 @@
 
       sucursales.push(nuevaSucursal);
 
-      // Actualizar negocio en Supabase
+      // Actualizar negocio en Supabase (fusionar, no sobrescribir)
+      var mergedConfig = Object.assign({}, negocio.configuracion || {}, { sucursales: sucursales });
       var updateRes = await fetch(SUPABASE_CENTRAL_URL + '/rest/v1/crozzo_negocios?id=eq.' + negocioId, {
         method: 'PATCH',
         headers: {
@@ -251,7 +252,7 @@
           'Authorization': 'Bearer ' + SUPABASE_CENTRAL_ANON_KEY,
           'Prefer': 'return=representation',
         },
-        body: JSON.stringify({ configuracion: { sucursales: sucursales } }),
+        body: JSON.stringify({ configuracion: mergedConfig }),
       });
 
       if (!updateRes.ok) return { ok: false, error: 'update_failed' };

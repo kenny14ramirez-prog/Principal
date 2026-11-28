@@ -2,7 +2,7 @@
  * CrozzoMfaKenny — Multi-factor authentication para KENNY (Super Admin).
  *
  * Factores:
- * 1. PIN 141414 (ya implementado via Supabase)
+ * 1. Clave de Super Admin verificada en Supabase (sin PIN en el código)
  * 2. TOTP (Google Authenticator compatible) — código de 6 dígitos, 30s de validez
  * 3. Verificación de dispositivo (fingerprint del navegador)
  *
