@@ -13,7 +13,7 @@
   var _sending = false;
 
   function ollamaUrl() { return (typeof localStorage !== 'undefined' && localStorage.getItem('crozzo_ollama_url')) || 'http://127.0.0.1:11434'; }
-  function ollamaModel() { return (typeof localStorage !== 'undefined' && localStorage.getItem('crozzo_ollama_model')) || 'phi4-mini'; }
+  function ollamaModel() { return (typeof localStorage !== 'undefined' && localStorage.getItem('crozzo_ollama_model')) || 'nemotron-3.5-bolt:e4b'; }
 
   async function ollamaInvoke(method, args) {
     args = args || {};
@@ -128,7 +128,6 @@
       if (m) m.style.display = m.style.display === 'none' ? '' : 'none';
     };
     checkStatus();
-    setTimeout(ensureModelInBackground, 100);
     try {
       if (global.CrozzoAiModelManager && typeof global.CrozzoAiModelManager.mount === 'function') {
         var mgrRoot = document.getElementById('crozzo-ai-model-mgr');
@@ -167,6 +166,86 @@
     return div;
   }
 
+  function asegurarEstilosIA() {
+    if (document.getElementById('crozzo-ai-keyframes')) return;
+    var s = document.createElement('style');
+    s.id = 'crozzo-ai-keyframes';
+    s.textContent = '@keyframes crozzoAiBarra{0%{margin-left:-40%}100%{margin-left:100%}}';
+    document.head.appendChild(s);
+  }
+
+  function setEstado(estado, detalle) {
+    asegurarEstilosIA();
+    var inst = document.getElementById('crozzo-ai-install');
+    var mgr = document.getElementById('crozzo-ai-model-mgr');
+    var st = document.getElementById('crozzo-ai-status');
+    var modelo = ollamaModel();
+    if (mgr) mgr.style.display = estado === 'sin_modelo' ? '' : 'none';
+    if (st) st.textContent = estado === 'listo' ? '● Asistente listo · ' + modelo : '';
+    if (!inst) return;
+    if (estado === 'listo') { inst.innerHTML = ''; return; }
+    var tarjeta = function (titulo, texto, barra) {
+      return '<div style="padding:16px 6px;text-align:center;">' +
+        '<div style="font-weight:700;color:#1a1a2e;margin-bottom:4px;">' + titulo + '</div>' +
+        '<div style="font-size:0.85rem;color:#666;margin-bottom:10px;">' + texto + '</div>' +
+        (barra ? '<div style="height:6px;background:#eee;border-radius:4px;overflow:hidden;position:relative;"><div style="position:absolute;top:0;bottom:0;width:40%;background:#B59A6D;animation:crozzoAiBarra 1.2s ease-in-out infinite;"></div></div>' : '') +
+        '</div>';
+    };
+    var reintentar = '<div style="text-align:center;padding-bottom:12px;"><button type="button" id="crozzo-ai-retry" style="padding:6px 14px;border:none;border-radius:8px;background:#B59A6D;color:#fff;cursor:pointer;font-size:0.85rem;">Reintentar</button></div>';
+    if (estado === 'verificando') inst.innerHTML = tarjeta('Revisando Ollama…', 'Un momento.', true);
+    else if (estado === 'cargando') inst.innerHTML = tarjeta('Ollama activo · cargando modelo', modelo + '. La primera vez tarda más.', true);
+    else if (estado === 'sin_modelo') inst.innerHTML = tarjeta('Falta el modelo de IA', 'Pulse Descargar abajo para instalar ' + modelo + '.', false);
+    else if (estado === 'sin_ollama') inst.innerHTML = tarjeta('Ollama no está activo', 'Ábralo desde el menú de inicio y pulse Reintentar.', false) + reintentar;
+    else inst.innerHTML = tarjeta('No se pudo preparar la IA', detalle || 'Intente de nuevo.', false) + reintentar;
+    var btn = inst.querySelector('#crozzo-ai-retry');
+    if (btn) btn.onclick = function () { checkStatus(); };
+  }
+
+  async function listarModelosOllama(url) {
+    var ctrl = new AbortController();
+    var t = setTimeout(function () { ctrl.abort(); }, 4000);
+    try {
+      var r = await fetch(url + '/api/tags', { signal: ctrl.signal });
+      if (!r.ok) return null;
+      var j = await r.json();
+      return (j.models || []).map(function (m) { return m.name || ''; });
+    } catch (_) {
+      return null;
+    } finally {
+      clearTimeout(t);
+    }
+  }
+
+  async function calentarModelo(url, modelo) {
+    var ctrl = new AbortController();
+    var t = setTimeout(function () { ctrl.abort(); }, 180000);
+    try {
+      var r = await fetch(url + '/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: modelo, prompt: 'ok', stream: false, options: { num_predict: 1 } }),
+        signal: ctrl.signal
+      });
+      return r.ok;
+    } catch (_) {
+      return false;
+    } finally {
+      clearTimeout(t);
+    }
+  }
+
+  async function checkStatus() {
+    setEstado('verificando');
+    var url = ollamaUrl();
+    var modelos = await listarModelosOllama(url);
+    if (modelos === null) { setEstado('sin_ollama'); return; }
+    var modelo = ollamaModel();
+    if (!modelos.some(function (n) { return n.indexOf(modelo) === 0; })) { setEstado('sin_modelo'); return; }
+    setEstado('cargando');
+    var ok = await calentarModelo(url, modelo);
+    setEstado(ok ? 'listo' : 'error', 'Ollama no pudo cargar el modelo. Revise que esté abierto y reintente.');
+  }
+
   function marcarListo() {
     var inst = document.getElementById('crozzo-ai-install');
     if (inst) inst.innerHTML = '';
@@ -174,7 +253,7 @@
     if (m) m.style.display = 'none';
   }
 
-  async function checkStatus() {
+  async function checkStatusLegacy() {
     var st = document.getElementById('crozzo-ai-status');
     if (!st) return;
     // 1) Try internal sidecar
@@ -191,16 +270,14 @@
           var j = JSON.parse(r);
           if (j && Array.isArray(j.models) && j.models.length > 0) { st.textContent = '✔ Asistente IA listo (Ollama)'; marcarListo(); return; }
           if (j && Array.isArray(j.models)) {
-            st.textContent = 'Descargando modelo automáticamente…';
-            autoPullOllamaModel(url);
+            st.textContent = 'Modelo no instalado: abra ⚙ y pulse Descargar.';
             return;
           }
         } catch (_) {}
       }
       var resp = await fetch(url + '/api/tags', { method: 'GET' });
       if (resp.ok) {
-        st.textContent = 'Descargando modelo automáticamente…';
-        autoPullOllamaModel(url);
+        st.textContent = 'Modelo no instalado: abra ⚙ y pulse Descargar.';
         return;
       }
     } catch (_) {}
@@ -601,10 +678,9 @@
   } catch (_) {}
   try {
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', function () { setTimeout(injectFab, 200); setTimeout(ensureModelInBackground, 2000); }, { once: true });
+      document.addEventListener('DOMContentLoaded', function () { setTimeout(injectFab, 200); }, { once: true });
     } else {
       setTimeout(injectFab, 200);
-      setTimeout(ensureModelInBackground, 2000);
     }
   } catch (_) {}
 })(typeof window !== 'undefined' ? window : globalThis);

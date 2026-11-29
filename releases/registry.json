@@ -1,19 +1,6 @@
 {
-  "updatedAt": "2026-11-29T11:01:52.854Z",
+  "updatedAt": "2026-11-29T11:36:45.111Z",
   "entries": [
-    {
-      "id": "1.0.356-critical",
-      "version": "v1.0.356",
-      "semver": "1.0.356",
-      "type": "critical",
-      "message": "Fix CSP + reporte dispositivo WhatsApp",
-      "publishedAt": "2026-11-24T23:52:33.209Z",
-      "installMode": "auto",
-      "changelog": [
-        "Fix CSP",
-        "reporte dispositivo WhatsApp"
-      ]
-    },
     {
       "id": "1.0.357-critical",
       "version": "v1.0.357",
@@ -359,6 +346,20 @@
         "pasos de instalación solo si Ollama no responde",
         "panel lateral empuja la pantalla",
         "Probador en modo prueba (ventas, mesas, comandas, configuración)"
+      ]
+    },
+    {
+      "id": "1.0.381-critical",
+      "version": "v1.0.381",
+      "semver": "1.0.381",
+      "type": "critical",
+      "message": "IA: sin instalación ni descarga automática; estados claros (revisando, cargando, listo); modelo por defecto nemotron-3.5-bolt:e4b",
+      "publishedAt": "2026-11-29T11:36:45.111Z",
+      "installMode": "auto",
+      "changelog": [
+        "IA: sin instalación ni descarga automática",
+        "estados claros (revisando, cargando, listo)",
+        "modelo por defecto nemotron-3.5-bolt:e4b"
       ]
     }
   ]
