@@ -109,6 +109,10 @@
       var url = (typeof localStorage !== 'undefined' && localStorage.getItem('crozzo_ollama_url')) || 'http://127.0.0.1:11434';
       var model = modeloSeleccionado();
       try { if (typeof localStorage !== 'undefined') safeLocalStorageSet('crozzo_ollama_model', model); } catch (_) {}
+      if (await checkOllama()) {
+        setStatus('✔ Este modelo ya está instalado. No hace falta descargarlo.');
+        return;
+      }
       setStatus('Descargando ' + model + '…');
       setBar(0);
       try {

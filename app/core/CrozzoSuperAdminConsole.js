@@ -237,7 +237,7 @@
     html += '<div style="margin-top:12px;border-top:1px solid #ddd;padding-top:12px;">' +
       '<h4 style="margin:0 0 8px;">Chat con la IA</h4>' +
       '<textarea id="sa-chat-input" rows="3" placeholder="Escriba su pregunta…" style="width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:8px;padding:8px;font:inherit;"></textarea>' +
-      '<div style="margin:8px 0;"><button type="button" class="btn btn-primary" data-sa-act="ia-chat-send">Preguntar</button></div>' +
+      '<div style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" data-sa-act="ia-chat-send">Preguntar</button><button type="button" class="btn btn-outline" data-sa-act="probar">Ejecutar pruebas (modo prueba)</button></div>' +
       '<div id="sa-chat-out" style="white-space:pre-wrap;font-size:0.9rem;color:#1a1a2e;min-height:24px;"></div>' +
     '</div>';
     // Model manager mount point
@@ -304,6 +304,16 @@
       if (pruebaActiva()) global.CrozzoModoPrueba.desactivar();
       else global.CrozzoModoPrueba.activar();
       renderConsole();
+      return;
+    }
+    if (name === 'probar') {
+      var salidaP = document.getElementById('sa-chat-out');
+      if (!salidaP || !global.CrozzoProbador) return;
+      if (!pruebaActiva()) { salidaP.textContent = 'Active primero el modo prueba.'; return; }
+      salidaP.textContent = 'Ejecutando pruebas…';
+      global.CrozzoProbador.ejecutar().then(function (rep) {
+        salidaP.textContent = global.CrozzoProbador.textoReporte(rep);
+      });
       return;
     }
     if (name === 'ia-chat-send') {
@@ -462,7 +472,7 @@
       b.id = ENTRY_ID;
       b.type = 'button';
       b.textContent = '🛡️ Consola Super Admin';
-      b.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99998;padding:10px 16px;border:none;border-radius:999px;background:#1a1a2e;color:#fff;font-weight:600;font-size:0.9rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.3);';
+      b.style.cssText = 'position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:99998;padding:4px 12px;border:none;border-radius:999px;background:#1a1a2e;color:#fff;font-weight:600;font-size:0.75rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.3);opacity:0.9;';
       b.onclick = function () { abrir(); };
       document.body.appendChild(b);
     } else if (!mostrar && existente) {

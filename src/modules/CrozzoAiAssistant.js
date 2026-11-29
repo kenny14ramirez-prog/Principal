@@ -88,11 +88,6 @@
       return existing;
     }
     document.body.classList.add('crozzo-ai-panel-open');
-    // Shrink POS content to make room
-    try {
-      var appContainer = document.querySelector('.app-container');
-      if (appContainer) appContainer.style.paddingRight = '420px';
-    } catch (_) {}
     var ov = document.createElement('div');
     ov.id = PANEL_ID;
     var _touch = false;
@@ -105,11 +100,13 @@
       '<div style="padding:14px 18px;background:linear-gradient(135deg,#B59A6D,#7A6342);color:#fff;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">' +
         '<strong>Asistente IA · Bona Origen</strong>' +
         '<div style="display:flex;gap:6px;">' +
+          '<button type="button" id="crozzo-ai-gear" title="Modelo y ajustes" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;">⚙</button>' +
           '<button type="button" id="crozzo-ai-voice" title="Voz" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;">🎤</button>' +
           '<button type="button" id="crozzo-ai-close" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;">×</button>' +
         '</div>' +
       '</div>' +
       '<div id="crozzo-ai-status" style="padding:6px 14px;font-size:0.75rem;color:#666;background:#f5f5f5;flex-shrink:0;">Estado: verificando modelo local…</div>' +
+      '<div id="crozzo-ai-install" style="padding:4px 14px;flex-shrink:0;"></div>' +
       '<div id="crozzo-ai-model-mgr" style="padding:4px 14px;border-bottom:1px solid #eee;flex-shrink:0;"></div>' +
       '<div id="crozzo-ai-messages" style="flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;"></div>' +
       '<div style="padding:10px 14px;border-top:1px solid #eee;display:flex;gap:8px;flex-shrink:0;">' +
@@ -125,6 +122,11 @@
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
     var voiceBtn = document.getElementById('crozzo-ai-voice');
     if (voiceBtn) voiceBtn.onclick = startVoice;
+    var gear = document.getElementById('crozzo-ai-gear');
+    if (gear) gear.onclick = function () {
+      var m = document.getElementById('crozzo-ai-model-mgr');
+      if (m) m.style.display = m.style.display === 'none' ? '' : 'none';
+    };
     checkStatus();
     setTimeout(ensureModelInBackground, 100);
     try {
@@ -133,8 +135,8 @@
         if (mgrRoot) global.CrozzoAiModelManager.mount(mgrRoot);
       }
     } catch (_) {}
-    if (global.CrozzoAiOnboarding && typeof global.CrozzoAiOnboarding.show === 'function') {
-      setTimeout(function () { global.CrozzoAiOnboarding.show(); }, 500);
+    if (global.CrozzoAiOnboarding && typeof global.CrozzoAiOnboarding.showIfNeeded === 'function') {
+      global.CrozzoAiOnboarding.showIfNeeded();
     }
     // Restore history
     if (global.CrozzoAiChatHistory && typeof global.CrozzoAiChatHistory.load === 'function') {
@@ -145,10 +147,6 @@
 
   function close() {
     document.body.classList.remove('crozzo-ai-panel-open');
-    try {
-      var appContainer = document.querySelector('.app-container');
-      if (appContainer) appContainer.style.paddingRight = '';
-    } catch (_) {}
     var ov = document.getElementById(PANEL_ID);
     if (ov) {
       ov.style.transform = 'translateX(100%)';
@@ -169,13 +167,20 @@
     return div;
   }
 
+  function marcarListo() {
+    var inst = document.getElementById('crozzo-ai-install');
+    if (inst) inst.innerHTML = '';
+    var m = document.getElementById('crozzo-ai-model-mgr');
+    if (m) m.style.display = 'none';
+  }
+
   async function checkStatus() {
     var st = document.getElementById('crozzo-ai-status');
     if (!st) return;
     // 1) Try internal sidecar
     try {
       var h = await ollamaInvoke('crozzo_llama_health');
-      if (h && h.ok) { st.textContent = '✔ Asistente IA listo'; return; }
+      if (h && h.ok) { st.textContent = '✔ Asistente IA listo'; marcarListo(); return; }
     } catch (_) {}
     // 2) Try Ollama
     var url = ollamaUrl();
@@ -184,7 +189,7 @@
       if (r) {
         try {
           var j = JSON.parse(r);
-          if (j && Array.isArray(j.models) && j.models.length > 0) { st.textContent = '✔ Asistente IA listo (Ollama)'; return; }
+          if (j && Array.isArray(j.models) && j.models.length > 0) { st.textContent = '✔ Asistente IA listo (Ollama)'; marcarListo(); return; }
           if (j && Array.isArray(j.models)) {
             st.textContent = 'Descargando modelo automáticamente…';
             autoPullOllamaModel(url);
@@ -201,7 +206,7 @@
     } catch (_) {}
     // 3) No Ollama available -> auto-install
     st.textContent = 'Activando asistente IA...';
-    var mgr = document.getElementById('crozzo-ai-model-mgr');
+    var mgr = document.getElementById('crozzo-ai-install');
     if (mgr) {
       mgr.innerHTML = '<div style="padding:8px 0;font-size:0.85rem;color:#333;">' +
         '<p style="margin:0 0 6px;font-weight:600;">Instalando Ollama automaticamente...</p>' +
@@ -233,7 +238,7 @@
     st.textContent = 'Para activar el asistente IA, instale Ollama (programa gratuito):';
     if (mgr) {
       mgr.innerHTML = '<div style="padding:8px 0;font-size:0.85rem;color:#333;">' +
-        '<p style="margin:0 0 6px;font-weight:600;">Pasos (solo una vez):</p>' +
+        '<p style="margin:0 0 6px;font-weight:600;">Si ya lo instaló, ábralo y espere unos segundos. Si no, siga estos pasos (solo una vez):</p>' +
         '<p style="margin:0 0 4px;">1. Descargue Ollama: <a href="https://ollama.com/download" target="_blank" style="color:#B59A6D;font-weight:600;">ollama.com/download</a></p>' +
         '<p style="margin:0 0 4px;">2. Instalelo (siguiente, siguiente, finalizar)</p>' +
         '<p style="margin:0 0 8px;">3. Vuelva aqui - el sistema descarga el modelo automaticamente</p>' +
@@ -326,6 +331,23 @@
     if (_history.length > 60) _history.splice(0, _history.length - 60);
     var assistantDiv = addMessage('assistant', '…');
     var full = '';
+    if (/\b(test|prueba|probar|revis[ae]r?)\b/i.test(text) && global.CrozzoProbador && global.CrozzoModoPrueba && global.CrozzoModoPrueba.activo()) {
+      assistantDiv.textContent = 'Ejecutando pruebas en modo prueba…';
+      try {
+        var rep = await global.CrozzoProbador.ejecutar();
+        var base = global.CrozzoProbador.textoReporte(rep);
+        assistantDiv.textContent = base;
+        try {
+          var analisis = await global.CrozzoProbador.resumirConIA(rep);
+          assistantDiv.textContent = base + '\n\nAnálisis de la IA:\n' + analisis;
+        } catch (_) {}
+      } catch (e) {
+        assistantDiv.textContent = 'Error en las pruebas: ' + ((e && e.message) || e);
+      }
+      _history.push({ role: 'assistant', content: assistantDiv.textContent });
+      _sending = false;
+      return;
+    }
     try {
       // Direct action check
       try {
@@ -470,10 +492,6 @@
 
   function close() {
     document.body.classList.remove('crozzo-ai-panel-open');
-    try {
-      var appContainer = document.querySelector('.app-container');
-      if (appContainer) appContainer.style.paddingRight = '';
-    } catch (_) {}
     var ov = document.getElementById(PANEL_ID);
     if (ov) {
       ov.style.transform = 'translateX(100%)';

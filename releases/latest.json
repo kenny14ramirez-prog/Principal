@@ -1,28 +1,19 @@
 {
-  "id": "1.0.379-critical",
-  "version": "v1.0.379",
-  "semver": "1.0.379",
+  "id": "1.0.380-critical",
+  "version": "v1.0.380",
+  "semver": "1.0.380",
   "type": "critical",
-  "message": "IA: selector con 4 modelos (principal nemotron-3.5-bolt:e4b recomendado) y carga de disco/RAM visible",
-  "publishedAt": "2026-11-29T01:03:07.923Z",
+  "message": "IA: tutorial solo la primera vez; pasos de instalación solo si Ollama no responde; panel lateral empuja la pantalla; Probador en modo prueba (ventas, mesas, comandas, configuración)",
+  "publishedAt": "2026-11-29T11:01:52.854Z",
   "installMode": "auto",
   "changelog": [
-    "IA: selector con 4 modelos (principal nemotron-3.5-bolt:e4b recomendado) y carga de disco/RAM visible"
+    "IA: tutorial solo la primera vez",
+    "pasos de instalación solo si Ollama no responde",
+    "panel lateral empuja la pantalla",
+    "Probador en modo prueba (ventas, mesas, comandas, configuración)"
   ],
-  "updatedAt": "2026-11-29T01:03:07.923Z",
+  "updatedAt": "2026-11-29T11:01:52.854Z",
   "entries": [
-    {
-      "id": "1.0.355-critical",
-      "version": "v1.0.355",
-      "semver": "1.0.355",
-      "type": "critical",
-      "message": "Fix reporte dispositivo: safe is not defined (botones rotos)",
-      "publishedAt": "2026-11-24T21:16:09.368Z",
-      "installMode": "auto",
-      "changelog": [
-        "Fix reporte dispositivo: safe is not defined (botones rotos)"
-      ]
-    },
     {
       "id": "1.0.356-critical",
       "version": "v1.0.356",
@@ -366,6 +357,21 @@
       "installMode": "auto",
       "changelog": [
         "IA: selector con 4 modelos (principal nemotron-3.5-bolt:e4b recomendado) y carga de disco/RAM visible"
+      ]
+    },
+    {
+      "id": "1.0.380-critical",
+      "version": "v1.0.380",
+      "semver": "1.0.380",
+      "type": "critical",
+      "message": "IA: tutorial solo la primera vez; pasos de instalación solo si Ollama no responde; panel lateral empuja la pantalla; Probador en modo prueba (ventas, mesas, comandas, configuración)",
+      "publishedAt": "2026-11-29T11:01:52.854Z",
+      "installMode": "auto",
+      "changelog": [
+        "IA: tutorial solo la primera vez",
+        "pasos de instalación solo si Ollama no responde",
+        "panel lateral empuja la pantalla",
+        "Probador en modo prueba (ventas, mesas, comandas, configuración)"
       ]
     }
   ]
