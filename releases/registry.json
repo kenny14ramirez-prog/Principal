@@ -1,21 +1,6 @@
 {
-  "updatedAt": "2026-11-28T23:59:54.993Z",
+  "updatedAt": "2026-11-29T00:43:05.188Z",
   "entries": [
-    {
-      "id": "1.0.352-critical",
-      "version": "v1.0.352",
-      "semver": "1.0.352",
-      "type": "critical",
-      "message": "Fix visual estabilidad + CSP nav + badges unificados + consola superadmin carbono",
-      "publishedAt": "2026-11-24T18:49:05.628Z",
-      "installMode": "auto",
-      "changelog": [
-        "Fix visual estabilidad",
-        "CSP nav",
-        "badges unificados",
-        "consola superadmin carbono"
-      ]
-    },
     {
       "id": "1.0.353-critical",
       "version": "v1.0.353",
@@ -357,6 +342,20 @@
       "changelog": [
         "Super Admin: botones de honeypot, IA y Centro de Despliegue (Volver a la consola) ahora funcionan en escritorio",
         "CrozzoSanitize carga antes de los módulos Super Admin"
+      ]
+    },
+    {
+      "id": "1.0.377-critical",
+      "version": "v1.0.377",
+      "semver": "1.0.377",
+      "type": "critical",
+      "message": "Super Admin: chat con IA local (nemotron-3.5-bolt:e4b) en la pestaña IA; Cancelar en formularios vuelve a la consola; botón fijo Consola Super Admin para KENNY",
+      "publishedAt": "2026-11-29T00:43:05.188Z",
+      "installMode": "auto",
+      "changelog": [
+        "Super Admin: chat con IA local (nemotron-3.5-bolt:e4b) en la pestaña IA",
+        "Cancelar en formularios vuelve a la consola",
+        "botón fijo Consola Super Admin para KENNY"
       ]
     }
   ]

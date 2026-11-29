@@ -92,12 +92,22 @@
     }
   }
 
+  var _returnHook = null;
+  global.crozzoSaReturn = function () {
+    var h = _returnHook;
+    _returnHook = null;
+    if (h) h();
+  };
+
   global._saAbrirForm = function (tipo) {
     var el = document.getElementById(CONSOLE_ID);
     if (el) el.remove();
+    _returnHook = function () { abrir(); };
     if (tipo === 'registro' && typeof global.crozzoSamFormRegistro === 'function') { global.crozzoSamFormRegistro(); return; }
     if (tipo === 'acceso' && typeof global.crozzoSamFormAcceso === 'function') { global.crozzoSamFormAcceso(); return; }
+    _returnHook = null;
     alert('Formulario no disponible en esta versión.');
+    abrir();
   };
 
   function renderNegocios() {
@@ -177,7 +187,7 @@
     if (typeof f !== 'function') { saSalida('Diagnóstico no disponible en esta versión.'); return; }
     try {
       f();
-      saSalida('Diagnóstico ejecutado. Si no aparece un panel, revise la consola técnica (F12).');
+      saSalida('Diagnóstico ejecutado. Si no ve resultados, avise al soporte con este mensaje.');
     } catch (e) {
       saSalida('Error al ejecutar el diagnóstico: ' + ((e && e.message) || e));
     }
@@ -224,6 +234,12 @@
       '<button type="button" class="btn btn-outline" data-sa-act="ia-reindex">Reindexar docs</button>' +
       '<button type="button" class="btn btn-outline" data-sa-act="ia-tier">Ver tier IA</button>' +
     '</div>';
+    html += '<div style="margin-top:12px;border-top:1px solid #ddd;padding-top:12px;">' +
+      '<h4 style="margin:0 0 8px;">Chat con la IA</h4>' +
+      '<textarea id="sa-chat-input" rows="3" placeholder="Escriba su pregunta…" style="width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:8px;padding:8px;font:inherit;"></textarea>' +
+      '<div style="margin:8px 0;"><button type="button" class="btn btn-primary" data-sa-act="ia-chat-send">Preguntar</button></div>' +
+      '<div id="sa-chat-out" style="white-space:pre-wrap;font-size:0.9rem;color:#1a1a2e;min-height:24px;"></div>' +
+    '</div>';
     // Model manager mount point
     html += '<div id="sa-ia-out" style="font-size:0.85rem;color:#b8b8c2;margin-bottom:8px;"></div>' +
       '<div id="sa-ai-model-mgr" style="margin-top:12px;"></div>';
@@ -245,8 +261,51 @@
       '<button type="button" class="btn btn-outline" onclick="window._saCerrarYNavegar(\'actualizaciones-sistema\')">Ir a Actualizaciones</button>';
   }
 
+  var IA_MODEL = 'nemotron-3.5-bolt:e4b';
+  var IA_URL = 'http://127.0.0.1:11434/api/chat';
+
+  function iaMenusTexto() {
+    var vistos = {};
+    var lineas = [];
+    document.querySelectorAll('[data-page]').forEach(function (el) {
+      var pagina = el.getAttribute('data-page');
+      var lab = el.querySelector('.nav-item-label');
+      var nombre = lab ? lab.textContent.trim() : '';
+      if (!pagina || !nombre || vistos[pagina]) return;
+      vistos[pagina] = true;
+      lineas.push('- ' + nombre + ' (página: ' + pagina + ')');
+    });
+    return lineas.join('\n');
+  }
+
+  function iaPregunta(pregunta) {
+    var sistema = 'Eres el asistente del sistema POS BONA. Responde en español, breve y claro. ' +
+      'No inventes menús ni pasos: si no sabes algo del sistema, dilo. Menús disponibles:\n' + iaMenusTexto();
+    return fetch(IA_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: IA_MODEL, stream: false, messages: [{ role: 'system', content: sistema }, { role: 'user', content: pregunta }] })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('la IA respondió ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      return (j.message && j.message.content) ? j.message.content : 'Sin respuesta.';
+    });
+  }
+
   function saAct(name) {
     var H = global.CrozzoHoneypotJaula;
+    if (name === 'ia-chat-send') {
+      var inp = document.getElementById('sa-chat-input');
+      var q = inp ? inp.value.trim() : '';
+      var salida = document.getElementById('sa-chat-out');
+      if (!q || !salida) return;
+      salida.textContent = 'Pensando…';
+      iaPregunta(q).then(function (t) { salida.textContent = t; }).catch(function (err) {
+        salida.textContent = 'No se pudo consultar la IA: ' + ((err && err.message) || err) + '. Revise que Ollama esté abierto.';
+      });
+      return;
+    }
     var out = function (id, msg) { var e = document.getElementById(id); if (e) e.textContent = msg; };
     if (name === 'honeypot-export') {
       if (!H) return;
@@ -379,6 +438,24 @@
     } catch (_) {}
     renderConsole();
   }
+
+  var ENTRY_ID = 'saEntryBtn';
+  function asegurarBotonEntrada() {
+    var existente = document.getElementById(ENTRY_ID);
+    var mostrar = isSuperAdmin() && !document.getElementById(CONSOLE_ID);
+    if (mostrar && !existente) {
+      var b = document.createElement('button');
+      b.id = ENTRY_ID;
+      b.type = 'button';
+      b.textContent = '🛡️ Consola Super Admin';
+      b.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99998;padding:10px 16px;border:none;border-radius:999px;background:#1a1a2e;color:#fff;font-weight:600;font-size:0.9rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.3);';
+      b.onclick = function () { abrir(); };
+      document.body.appendChild(b);
+    } else if (!mostrar && existente) {
+      existente.remove();
+    }
+  }
+  setInterval(asegurarBotonEntrada, 1000);
 
   global.CrozzoSuperAdminConsole = { abrir: abrir };
   // Keep backward compat

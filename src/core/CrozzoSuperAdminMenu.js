@@ -158,7 +158,7 @@
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 
-    document.getElementById('samCancelarBtn').onclick = function () { overlay.remove(); };
+    document.getElementById('samCancelarBtn').onclick = function () { overlay.remove(); if (global.crozzoSaReturn) global.crozzoSaReturn(); };
 
     document.getElementById('samRegistrarBtn').onclick = async function () {
       var btn = document.getElementById('samRegistrarBtn');
@@ -243,7 +243,7 @@
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 
-    document.getElementById('samCancelarBtn2').onclick = function () { overlay.remove(); };
+    document.getElementById('samCancelarBtn2').onclick = function () { overlay.remove(); if (global.crozzoSaReturn) global.crozzoSaReturn(); };
 
     document.getElementById('samBuscarBtn').onclick = async function () {
       var btn = document.getElementById('samBuscarBtn');
@@ -309,7 +309,7 @@
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 
-    document.getElementById('samCerrarDashboard').onclick = function () { overlay.remove(); };
+    document.getElementById('samCerrarDashboard').onclick = function () { overlay.remove(); if (global.crozzoSaReturn) global.crozzoSaReturn(); };
 
     if (typeof CrozzoSuperAdminCentral !== 'undefined') {
       CrozzoSuperAdminCentral.listarNegocios().then(function (res) {
@@ -383,7 +383,7 @@
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 
-    document.getElementById('scCancelarBtn').onclick = function () { overlay.remove(); };
+    document.getElementById('scCancelarBtn').onclick = function () { overlay.remove(); if (global.crozzoSaReturn) global.crozzoSaReturn(); };
 
     document.getElementById('scCrearBtn').onclick = async function () {
       var nombre = document.getElementById('scNombre').value.trim();
