@@ -488,13 +488,16 @@
     }).join('');
 
     wrap.innerHTML = CrozzoSanitize.sanitizeHtml('<div class="cz-shortcuts__card">' +
-      '  <div class="cz-shortcuts__title">Atajos de teclado</div>' +
-      '  <div class="cz-shortcuts__sub">Muévete más rápido por el sistema. Pulsa <span class="cz-shortcuts__key">Esc</span> para cerrar.</div>' +
+      '  <div class="cz-shortcuts__title">Atajos de teclado <button type="button" data-cz-close="1" aria-label="Cerrar" style="float:right;border:none;background:#eee;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:0.9rem;">✕ Cerrar</button></div>' +
+      '  <div class="cz-shortcuts__sub">Muévete más rápido por el sistema. Pulsa <span class="cz-shortcuts__key">Esc</span> o ✕ para cerrar.</div>' +
       '  <div class="cz-shortcuts__grid">' + rows + '</div>' +
       '</div>');
 
     wrap.addEventListener('mousedown', function (e) {
       if (e.target === wrap) closeShortcuts();
+    });
+    wrap.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('[data-cz-close]')) closeShortcuts();
     });
     doc.body.appendChild(wrap);
     return wrap;
@@ -997,12 +1000,6 @@
           return;
         }
 
-        // ? → atajos (solo fuera de campos de texto)
-        if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTypingTarget()) {
-          e.preventDefault();
-          openShortcuts();
-          return;
-        }
       } catch (_) {}
     }, true);
   }

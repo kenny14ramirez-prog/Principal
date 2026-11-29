@@ -1,19 +1,6 @@
 {
-  "updatedAt": "2026-11-29T11:36:45.111Z",
+  "updatedAt": "2026-11-29T16:32:59.761Z",
   "entries": [
-    {
-      "id": "1.0.357-critical",
-      "version": "v1.0.357",
-      "semver": "1.0.357",
-      "type": "critical",
-      "message": "Fix reporte dispositivo: WhatsApp Web + safe is not defined",
-      "publishedAt": "2026-11-25T00:15:30.758Z",
-      "installMode": "auto",
-      "changelog": [
-        "Fix reporte dispositivo: WhatsApp Web",
-        "safe is not defined"
-      ]
-    },
     {
       "id": "1.0.358-critical",
       "version": "v1.0.358",
@@ -360,6 +347,21 @@
         "IA: sin instalación ni descarga automática",
         "estados claros (revisando, cargando, listo)",
         "modelo por defecto nemotron-3.5-bolt:e4b"
+      ]
+    },
+    {
+      "id": "1.0.382-critical",
+      "version": "v1.0.382",
+      "semver": "1.0.382",
+      "type": "critical",
+      "message": "Corrección: atajos ya no se abren solos (tecla '?'), botón cerrar visible; Probador cuenta solo las escrituras de la prueba; IA recibe el reporte del dispositivo; escrituras separadas por tipo",
+      "publishedAt": "2026-11-29T16:32:59.761Z",
+      "installMode": "auto",
+      "changelog": [
+        "Corrección: atajos ya no se abren solos (tecla '?'), botón cerrar visible",
+        "Probador cuenta solo las escrituras de la prueba",
+        "IA recibe el reporte del dispositivo",
+        "escrituras separadas por tipo"
       ]
     }
   ]

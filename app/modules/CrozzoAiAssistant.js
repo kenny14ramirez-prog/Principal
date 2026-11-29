@@ -426,6 +426,12 @@
       return;
     }
     try {
+      if (/\b(errores?|fallas?|problemas?|lento|no funciona|revis[ae]r?)\b/i.test(text) && global.CrozzoDeviceReport && typeof global.CrozzoDeviceReport.buildTextReport === 'function') {
+        try {
+          var ctxDisp = String(global.CrozzoDeviceReport.buildTextReport() || '').slice(0, 3000);
+          _history[_history.length - 1].content = 'Datos del dispositivo (reporte de diagnóstico):\n' + ctxDisp + '\n\nPregunta del usuario: ' + text;
+        } catch (_) {}
+      }
       // Direct action check
       try {
         if (global.CrozzoAiIntentParser && typeof global.CrozzoAiIntentParser.parse === 'function') {

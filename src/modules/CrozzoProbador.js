@@ -35,6 +35,7 @@
     window.addEventListener('error', onError);
     window.addEventListener('unhandledrejection', onRechazo);
     var resultados = [];
+    var registroInicio = global.CrozzoModoPrueba.registro().length;
     try {
       for (var i = 0; i < PRUEBAS.length; i++) {
         var p = PRUEBAS[i];
@@ -60,8 +61,10 @@
       window.removeEventListener('unhandledrejection', onRechazo);
       console.error = errorOriginal;
     }
-    var bloqueos = global.CrozzoModoPrueba.registro().filter(function (r) { return r.tipo !== 'modo-prueba'; });
-    return { ok: true, fecha: new Date().toISOString(), resultados: resultados, escriturasBloqueadas: bloqueos.length };
+    var bloqueos = global.CrozzoModoPrueba.registro().slice(registroInicio).filter(function (r) { return r.tipo !== 'modo-prueba'; });
+    var porTipo = {};
+    bloqueos.forEach(function (b) { porTipo[b.tipo] = (porTipo[b.tipo] || 0) + 1; });
+    return { ok: true, fecha: new Date().toISOString(), resultados: resultados, escriturasBloqueadas: bloqueos.length, porTipo: porTipo };
   }
 
   function textoReporte(rep) {
@@ -70,7 +73,10 @@
     rep.resultados.forEach(function (r) {
       lineas.push((r.estado === 'ok' ? '✔ ' : '✖ ') + r.area + ' · ' + r.nombre + ': ' + r.detalle);
     });
-    lineas.push('Escrituras bloqueadas durante el modo prueba: ' + rep.escriturasBloqueadas + '.');
+    var t = rep.porTipo || {};
+    lineas.push('Escrituras bloqueadas (comportamiento esperado en modo prueba, no son fallos): ' + rep.escriturasBloqueadas +
+      ' · red ' + (t['red-bloqueada'] || 0) + ', almacenamiento ' + (t['storage-bloqueado'] || 0) +
+      ', base local ' + ((t['local-insert-simulado'] || 0) + (t['local-update-simulado'] || 0) + (t['local-delete-simulado'] || 0)) + '.');
     return lineas.join('\n');
   }
 
@@ -82,7 +88,7 @@
         model: MODELO,
         stream: false,
         messages: [
-          { role: 'system', content: 'Eres el analista de pruebas del POS BONA. Resume en español, en pocas líneas: qué funciona, qué falla y qué debe revisar una persona. No inventes errores que no estén en el reporte.' },
+          { role: 'system', content: 'Eres el analista de pruebas del POS BONA. Resume en español, en pocas líneas: qué funciona, qué falla y qué debe revisar una persona. Las escrituras bloqueadas en modo prueba son esperadas: no las reportes como fallo. No inventes errores que no estén en el reporte.' },
           { role: 'user', content: textoReporte(rep) }
         ]
       })
