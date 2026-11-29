@@ -206,9 +206,9 @@
         '</div>';
         html += '<div id="sa-honeypot-out" style="font-size:0.85rem;color:#b8b8c2;margin-bottom:8px;"></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-          '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoHoneypotJaula) { var l = window.CrozzoHoneypotJaula.exportarLog(); console.log(l); var e=document.getElementById(\'sa-honeypot-out\'); if(e) e.textContent=\'Log exportado a consola.\'; }">Exportar log</button>' +
-          '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoHoneypotJaula && prompt(\'Escriba CONFIRMAR para continuar\') === \'CONFIRMAR\') { window.CrozzoHoneypotJaula.limpiarLogs(); var e=document.getElementById(\'sa-honeypot-out\'); if(e) e.textContent=\'Logs limpiados.\'; }">Limpiar logs</button>' +
-          '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoHoneypotJaula && prompt(\'Escriba CONFIRMAR para continuar\') === \'CONFIRMAR\') { window.CrozzoHoneypotJaula.desactivar(); var e=document.getElementById(\'sa-honeypot-out\'); if(e) e.textContent=\'Jaula desactivada.\'; }">Desactivar jaula</button>' +
+          '<button type="button" class="btn btn-outline" data-sa-act="honeypot-export">Exportar log</button>' +
+          '<button type="button" class="btn btn-outline" data-sa-act="honeypot-clear">Limpiar logs</button>' +
+          '<button type="button" class="btn btn-outline" data-sa-act="honeypot-disable">Desactivar jaula</button>' +
         '</div>';
       } else {
         html += '<p style="color:#6b6b78;">Módulo honeypot no disponible.</p>';
@@ -220,9 +220,9 @@
   function renderIA() {
     var html = '<h3 style="margin:0 0 12px;">Asistente IA</h3>';
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
-      '<button type="button" class="btn btn-primary" onclick="if(window.CrozzoAiAssistant) window.CrozzoAiAssistant.open()">Abrir asistente</button>' +
-      '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoAiActionRegistry) { var e=document.getElementById(\'sa-ia-out\'); if(e) e.textContent=\'En curso…\'; window.CrozzoAiActionRegistry.execute(\'reindex_rag\').then(function(r){ if(e) e.textContent = (r && r.result) ? r.result : (r && r.error ? \'Error: \' + r.error : \'Completado\'); }).catch(function(err){ if(e) e.textContent = \'Error: \' + ((err&&err.message)||err); }); }">Reindexar docs</button>' +
-      '<button type="button" class="btn btn-outline" onclick="if(window.CrozzoAiDeviceProfile) alert(\'Tier: \' + window.CrozzoAiDeviceProfile.getTier() + \' | Modelo: \' + window.CrozzoAiDeviceProfile.recommendedModel(window.CrozzoAiDeviceProfile.getTier()))">Ver tier IA</button>' +
+      '<button type="button" class="btn btn-primary" data-sa-act="ia-open">Abrir asistente</button>' +
+      '<button type="button" class="btn btn-outline" data-sa-act="ia-reindex">Reindexar docs</button>' +
+      '<button type="button" class="btn btn-outline" data-sa-act="ia-tier">Ver tier IA</button>' +
     '</div>';
     // Model manager mount point
     html += '<div id="sa-ia-out" style="font-size:0.85rem;color:#b8b8c2;margin-bottom:8px;"></div>' +
@@ -243,6 +243,32 @@
   function renderActualizaciones() {
     return '<p style="color:#b8b8c2;">Estado y actualizaciones del sistema.</p>' +
       '<button type="button" class="btn btn-outline" onclick="window._saCerrarYNavegar(\'actualizaciones-sistema\')">Ir a Actualizaciones</button>';
+  }
+
+  function saAct(name) {
+    var H = global.CrozzoHoneypotJaula;
+    var out = function (id, msg) { var e = document.getElementById(id); if (e) e.textContent = msg; };
+    if (name === 'honeypot-export') {
+      if (!H) return;
+      console.log(H.exportarLog());
+      out('sa-honeypot-out', 'Log exportado a consola.');
+    } else if (name === 'honeypot-clear') {
+      if (H && prompt('Escriba CONFIRMAR para continuar') === 'CONFIRMAR') { H.limpiarLogs(); out('sa-honeypot-out', 'Logs limpiados.'); }
+    } else if (name === 'honeypot-disable') {
+      if (H && prompt('Escriba CONFIRMAR para continuar') === 'CONFIRMAR') { H.desactivar(); out('sa-honeypot-out', 'Jaula desactivada.'); }
+    } else if (name === 'ia-open') {
+      if (global.CrozzoAiAssistant) global.CrozzoAiAssistant.open();
+    } else if (name === 'ia-reindex') {
+      var R = global.CrozzoAiActionRegistry;
+      if (!R) return;
+      out('sa-ia-out', 'En curso…');
+      R.execute('reindex_rag').then(function (r) {
+        out('sa-ia-out', (r && r.result) ? r.result : (r && r.error ? 'Error: ' + r.error : 'Completado'));
+      }).catch(function (err) { out('sa-ia-out', 'Error: ' + ((err && err.message) || err)); });
+    } else if (name === 'ia-tier') {
+      var P = global.CrozzoAiDeviceProfile;
+      if (P) alert('Tier: ' + P.getTier() + ' | Modelo: ' + P.recommendedModel(P.getTier()));
+    }
   }
 
   function wireTabs() {
@@ -319,6 +345,10 @@
     );
     overlay.appendChild(card);
     document.body.appendChild(overlay);
+    overlay.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-sa-act]') : null;
+      if (btn && overlay.contains(btn)) saAct(btn.getAttribute('data-sa-act'));
+    });
     document.getElementById('saClose').onclick = function () { overlay.remove(); };
     wireTabs();
     if (_activeTab === 'negocios') cargarNegocios();

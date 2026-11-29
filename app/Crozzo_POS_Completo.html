@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="crozzo-app-version" content="1.0.375">
+<meta name="crozzo-app-version" content="1.0.376">
 <meta name="crozzo-build-stamp" content="2026-11-01T00:00:00.000Z">
 <meta name="crozzo-nav-acl-rev" content="nav-acl-v6-perm-audit">
 <title>BONA origen · Sistema POS</title>
@@ -32,6 +32,8 @@ document.documentElement.style.colorScheme=isLight?'light':(t?'dark':'light');
 <link rel="stylesheet" href="css/CrozzoAndroidAdapt.css">
 <link rel="stylesheet" href="css/CrozzoPantallasShell.css">
 <link rel="stylesheet" href="css/CrozzoPremiumShell.css">
+<script src="vendor/dompurify.min.js"></script>
+<script src="core/CrozzoSanitize.js"></script>
 <script src="core/CrozzoStorageHygiene.js"></script>
 <script src="core/CrozzoObservability.js"></script>
 <script src="infra/CrozzoEmulationHarness.js" defer></script>
@@ -137,8 +139,6 @@ window.crozzoAppDisplayName = function () {
 <script src="vendor/CrozzoQRCode.js" defer></script>
 <script src="vendor/CrozzoJsQR.js" defer></script>
 <script src="core/CrozzoPairingSeal.js" defer></script>
-<script src="vendor/dompurify.min.js"></script>
-<script src="core/CrozzoSanitize.js"></script>
 <script src="core/CrozzoFeatureFlags.js"></script>
 <script src="core/CrozzoRlsCompat.js"></script>
 <script src="core/CrozzoRlsJwt.js"></script>

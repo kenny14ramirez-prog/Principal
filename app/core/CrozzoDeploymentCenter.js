@@ -105,9 +105,23 @@
     );
     overlay.appendChild(card);
     document.body.appendChild(overlay);
+    overlay.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-dc-act]') : null;
+      if (btn && overlay.contains(btn)) dcAct(btn.getAttribute('data-dc-act'));
+    });
 
     document.getElementById('dcClose').onclick = function () { cerrar(); };
     renderFace();
+  }
+
+  function dcAct(name) {
+    if (name === 'volver-consola') {
+      if (typeof global.crozzoShowSuperAdminMenu === 'function') { cerrar(); global.crozzoShowSuperAdminMenu(); }
+    } else if (name === 'wizard') {
+      if (typeof global.wizardOpen === 'function') global.wizardOpen();
+    } else if (name === 'impresoras-sistema') {
+      if (typeof global.crozzoAdminRefreshSystemPrinters === 'function') global.crozzoAdminRefreshSystemPrinters();
+    }
   }
 
   function cerrar() {
@@ -125,7 +139,7 @@
     ];
     return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">' +
       '<div style="display:flex;align-items:center;gap:8px;">' +
-        '<button type="button" onclick="if(typeof global !== \'undefined\' && global.crozzoShowSuperAdminMenu) { var _dc = document.getElementById(\'crozzoDeploymentCenter\'); if (_dc) _dc.remove(); global.crozzoShowSuperAdminMenu(); }" style="padding:6px 12px;border:1px solid #ddd;border-radius:8px;background:#f8f9fa;cursor:pointer;font-size:0.85rem;color:#1a1a2e;">← Volver a la consola</button>' +
+        '<button type="button" data-dc-act="volver-consola" style="padding:6px 12px;border:1px solid #ddd;border-radius:8px;background:#f8f9fa;cursor:pointer;font-size:0.85rem;color:#1a1a2e;">← Volver a la consola</button>' +
         '<h2 style="margin:0;font-size:1.3rem;color:#1a1a2e;">Centro de Despliegue Unificado</h2>' +
       '</div>' +
       '<button id="dcClose" style="border:none;background:none;font-size:1.5rem;cursor:pointer;color:#999;">×</button>' +
@@ -359,7 +373,7 @@
         break;
       case 'red':
         html += '<p style="font-size:0.85rem;color:#666;">Configura la conexión de red.</p>';
-        html += '<button onclick="if(typeof wizardOpen===\'function\')wizardOpen();" style="padding:6px 12px;border:none;border-radius:4px;background:#3498db;color:#fff;cursor:pointer;margin-right:4px;">Abrir asistente de conexión</button>';
+        html += '<button data-dc-act="wizard" style="padding:6px 12px;border:none;border-radius:4px;background:#3498db;color:#fff;cursor:pointer;margin-right:4px;">Abrir asistente de conexión</button>';
         html += '<button onclick="window._dcMarkStep(\'red\')" style="padding:6px 12px;border:none;border-radius:4px;background:#2ecc71;color:#fff;cursor:pointer;">Marcar completado</button>';
         break;
       case 'nube':
@@ -385,7 +399,7 @@
     if (webUsbAvailable) {
       html += '<button onclick="window._dcDetectPrinters()" style="padding:6px 12px;border:none;border-radius:4px;background:#3498db;color:#fff;cursor:pointer;margin-right:4px;">Detectar impresoras USB</button>';
     }
-    html += '<button onclick="if(typeof crozzoAdminRefreshSystemPrinters===\'function\')crozzoAdminRefreshSystemPrinters();" style="padding:6px 12px;border:none;border-radius:4px;background:#6c757d;color:#fff;cursor:pointer;margin-right:4px;">Listar impresoras del sistema</button>';
+    html += '<button data-dc-act="impresoras-sistema" style="padding:6px 12px;border:none;border-radius:4px;background:#6c757d;color:#fff;cursor:pointer;margin-right:4px;">Listar impresoras del sistema</button>';
     html += '<button onclick="window._dcMarkStep(\'impresoras\')" style="padding:6px 12px;border:none;border-radius:4px;background:#2ecc71;color:#fff;cursor:pointer;">Marcar completado</button>';
 
     // Mostrar impresoras conocidas
