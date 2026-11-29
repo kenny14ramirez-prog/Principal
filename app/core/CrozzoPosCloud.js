@@ -3730,6 +3730,7 @@ window.__crozzoEnqueueOffline = enqueueOfflineOperation;
 window.crozzoTableInsert = crozzoTableInsert;
 window.crozzoTableUpdate = crozzoTableUpdate;
 window.crozzoLocalDB = crozzoLocalDb;
+if (window.CrozzoModoPrueba) window.CrozzoModoPrueba.envolverLocalDb(crozzoLocalDb);
 window.crozzoDbGet = crozzoDbGet;
 window.crozzoDbInsert = crozzoDbInsert;
 window.crozzoDbUpdate = crozzoDbUpdate;

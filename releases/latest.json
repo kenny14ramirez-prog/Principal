@@ -1,30 +1,18 @@
 {
-  "id": "1.0.377-critical",
-  "version": "v1.0.377",
-  "semver": "1.0.377",
+  "id": "1.0.378-critical",
+  "version": "v1.0.378",
+  "semver": "1.0.378",
   "type": "critical",
-  "message": "Super Admin: chat con IA local (nemotron-3.5-bolt:e4b) en la pestaña IA; Cancelar en formularios vuelve a la consola; botón fijo Consola Super Admin para KENNY",
-  "publishedAt": "2026-11-29T00:43:05.188Z",
+  "message": "Modo prueba (simulación): bloquea escrituras de red, datos de negocio y base local mientras está activo; interruptor en consola Super Admin; por defecto apagado",
+  "publishedAt": "2026-11-29T00:58:19.508Z",
   "installMode": "auto",
   "changelog": [
-    "Super Admin: chat con IA local (nemotron-3.5-bolt:e4b) en la pestaña IA",
-    "Cancelar en formularios vuelve a la consola",
-    "botón fijo Consola Super Admin para KENNY"
+    "Modo prueba (simulación): bloquea escrituras de red, datos de negocio y base local mientras está activo",
+    "interruptor en consola Super Admin",
+    "por defecto apagado"
   ],
-  "updatedAt": "2026-11-29T00:43:05.188Z",
+  "updatedAt": "2026-11-29T00:58:19.508Z",
   "entries": [
-    {
-      "id": "1.0.353-critical",
-      "version": "v1.0.353",
-      "semver": "1.0.353",
-      "type": "critical",
-      "message": "Fix CSP resolveFn not defined (nav roto)",
-      "publishedAt": "2026-11-24T19:10:47.723Z",
-      "installMode": "auto",
-      "changelog": [
-        "Fix CSP resolveFn not defined (nav roto)"
-      ]
-    },
     {
       "id": "1.0.354-critical",
       "version": "v1.0.354",
@@ -368,6 +356,20 @@
         "Super Admin: chat con IA local (nemotron-3.5-bolt:e4b) en la pestaña IA",
         "Cancelar en formularios vuelve a la consola",
         "botón fijo Consola Super Admin para KENNY"
+      ]
+    },
+    {
+      "id": "1.0.378-critical",
+      "version": "v1.0.378",
+      "semver": "1.0.378",
+      "type": "critical",
+      "message": "Modo prueba (simulación): bloquea escrituras de red, datos de negocio y base local mientras está activo; interruptor en consola Super Admin; por defecto apagado",
+      "publishedAt": "2026-11-29T00:58:19.508Z",
+      "installMode": "auto",
+      "changelog": [
+        "Modo prueba (simulación): bloquea escrituras de red, datos de negocio y base local mientras está activo",
+        "interruptor en consola Super Admin",
+        "por defecto apagado"
       ]
     }
   ]

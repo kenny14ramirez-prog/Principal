@@ -293,8 +293,19 @@
     });
   }
 
+  function pruebaActiva() {
+    return !!(global.CrozzoModoPrueba && global.CrozzoModoPrueba.activo());
+  }
+
   function saAct(name) {
     var H = global.CrozzoHoneypotJaula;
+    if (name === 'prueba-toggle') {
+      if (!global.CrozzoModoPrueba) return;
+      if (pruebaActiva()) global.CrozzoModoPrueba.desactivar();
+      else global.CrozzoModoPrueba.activar();
+      renderConsole();
+      return;
+    }
     if (name === 'ia-chat-send') {
       var inp = document.getElementById('sa-chat-input');
       var q = inp ? inp.value.trim() : '';
@@ -396,7 +407,10 @@
             '<p style="margin:2px 0 0;font-size:0.72rem;color:#888;letter-spacing:0.08em;text-transform:uppercase;">Centro de control de plataforma</p>' +
           '</div>' +
         '</div>' +
-        '<button type="button" id="saClose" style="padding:8px 14px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#e74c3c;cursor:pointer;font-weight:600;transition:all .18s ease;">✕ Cerrar</button>' +
+        '<div style="display:flex;gap:8px;align-items:center;">' +
+          '<button type="button" data-sa-act="prueba-toggle" style="padding:8px 14px;border:1px solid #1a1a2e;border-radius:10px;background:' + (pruebaActiva() ? '#f1c40f' : '#fff') + ';color:#1a1a2e;cursor:pointer;font-weight:600;">' + (pruebaActiva() ? 'Salir del modo prueba' : 'Activar modo prueba') + '</button>' +
+          '<button type="button" id="saClose" style="padding:8px 14px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#e74c3c;cursor:pointer;font-weight:600;transition:all .18s ease;">✕ Cerrar</button>' +
+        '</div>' +
       '</div>' +
       getKpiHtml() +
       renderTabs() +
