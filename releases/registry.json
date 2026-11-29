@@ -1,20 +1,6 @@
 {
-  "updatedAt": "2026-11-29T00:58:19.508Z",
+  "updatedAt": "2026-11-29T01:03:07.923Z",
   "entries": [
-    {
-      "id": "1.0.354-critical",
-      "version": "v1.0.354",
-      "semver": "1.0.354",
-      "type": "critical",
-      "message": "Reporte de dispositivo: WhatsApp Web + más diagnóstico + solo 2 botones",
-      "publishedAt": "2026-11-24T19:25:32.326Z",
-      "installMode": "auto",
-      "changelog": [
-        "Reporte de dispositivo: WhatsApp Web",
-        "más diagnóstico",
-        "solo 2 botones"
-      ]
-    },
     {
       "id": "1.0.355-critical",
       "version": "v1.0.355",
@@ -358,6 +344,18 @@
         "Modo prueba (simulación): bloquea escrituras de red, datos de negocio y base local mientras está activo",
         "interruptor en consola Super Admin",
         "por defecto apagado"
+      ]
+    },
+    {
+      "id": "1.0.379-critical",
+      "version": "v1.0.379",
+      "semver": "1.0.379",
+      "type": "critical",
+      "message": "IA: selector con 4 modelos (principal nemotron-3.5-bolt:e4b recomendado) y carga de disco/RAM visible",
+      "publishedAt": "2026-11-29T01:03:07.923Z",
+      "installMode": "auto",
+      "changelog": [
+        "IA: selector con 4 modelos (principal nemotron-3.5-bolt:e4b recomendado) y carga de disco/RAM visible"
       ]
     }
   ]

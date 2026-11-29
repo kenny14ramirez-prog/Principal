@@ -7,26 +7,23 @@
   'use strict';
 
   var MODELS = [
-    { id: 'qwen2.5:1.5b', label: 'Modelo ligero (recomendado para equipos modestos)', minRam: 4 },
-    { id: 'phi4-mini', label: 'Modelo balanceado (mejor calidad)', minRam: 8 },
-    { id: 'llama3.2:3b', label: 'Modelo avanzado (equipos potentes)', minRam: 16 }
+    { id: 'nemotron-3.5-bolt:e4b', label: 'Principal (recomendado)', detalle: 'Asistente completo: análisis de ventas, reportes y explicaciones.', disco: '≈ 8 GB', ram: '≈ 6 GB', principal: true },
+    { id: 'llama3.2:3b', label: 'Avanzado', detalle: 'Respuestas más rápidas en equipos con buena memoria.', disco: '≈ 2 GB', ram: '≈ 4 GB' },
+    { id: 'phi4-mini', label: 'Balanceado', detalle: 'Buena calidad con poco espacio en disco.', disco: '≈ 2.5 GB', ram: '≈ 4 GB' },
+    { id: 'qwen2.5:1.5b', label: 'Ligero', detalle: 'Para equipos modestos; respuestas más simples.', disco: '≈ 1 GB', ram: '≈ 2 GB' }
   ];
 
   function recommendedId() {
-    var ram = 4;
+    return MODELS[0].id;
+  }
+
+  function tierActual() {
     try {
       if (global.CrozzoAiDeviceProfile && typeof global.CrozzoAiDeviceProfile.getTier === 'function') {
-        var tier = global.CrozzoAiDeviceProfile.getTier();
-        if (tier === 'disabled' || tier === 'light') ram = 4;
-        else if (tier === 'medium') ram = 8;
-        else ram = 16;
-      } else if (typeof navigator !== 'undefined' && navigator.deviceMemory) {
-        ram = navigator.deviceMemory;
+        return global.CrozzoAiDeviceProfile.getTier();
       }
     } catch (_) {}
-    if (ram <= 4) return MODELS[0].id;
-    if (ram <= 8) return MODELS[1].id;
-    return MODELS[2].id;
+    return null;
   }
 
   function tauri() { return (global.__TAURI__ && global.__TAURI__.core) ? global.__TAURI__.core : null; }
@@ -44,25 +41,42 @@
     root.setAttribute('data-mm-mounted', '1');
 
     var rec = recommendedId();
+    var tier = tierActual();
+    var avisoEquipo = (tier === 'disabled' || tier === 'light')
+      ? '<div style="font-size:0.75rem;color:#b9770e;margin-bottom:6px;">Este equipo tiene poca memoria: el modelo principal puede responder lento.</div>'
+      : '';
+    var filas = MODELS.map(function (m) {
+      var marca = m.principal ? ' <span style="color:#1a7f37;font-size:0.75rem;">· principal y recomendado</span>' : '';
+      return '<label style="display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid #ddd;border-radius:8px;margin-bottom:6px;cursor:pointer;">' +
+        '<input type="radio" name="mm-model" value="' + m.id + '"' + (m.id === rec ? ' checked' : '') + ' style="margin-top:3px;">' +
+        '<div style="flex:1;"><strong style="font-size:0.85rem;">' + m.label + '</strong>' + marca +
+          '<div style="font-size:0.75rem;color:#666;">' + m.detalle + '</div>' +
+          '<div style="font-size:0.7rem;color:#999;">' + m.id + '</div></div>' +
+        '<div style="font-size:0.75rem;text-align:right;white-space:nowrap;color:#333;">Disco ' + m.disco + '<br>RAM ' + m.ram + '</div>' +
+      '</label>';
+    }).join('');
     var html = '' +
       '<div style="font-size:0.8rem;font-weight:600;margin-bottom:6px;">Asistente IA</div>' +
-      '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">' +
-        '<select id="mm-model-select" style="flex:1;padding:6px;border:1px solid #ddd;border-radius:8px;font-size:0.85rem;">' +
-          MODELS.map(function (m) { return '<option value="' + m.id + '"' + (m.id === rec ? ' selected' : '') + '>' + m.label + '</option>'; }).join('') +
-        '</select>' +
+      avisoEquipo +
+      filas +
+      '<div style="display:flex;gap:6px;align-items:center;margin:6px 0;">' +
         '<button type="button" id="mm-download" style="padding:6px 12px;border:none;border-radius:8px;background:#B59A6D;color:#fff;cursor:pointer;font-size:0.85rem;">Descargar</button>' +
       '</div>' +
       '<div id="mm-status" style="font-size:0.75rem;color:#666;margin-bottom:4px;">Verificando…</div>' +
       '<div style="background:#eee;border-radius:4px;height:6px;overflow:hidden;margin-bottom:6px;">' +
         '<div id="mm-bar" style="height:100%;width:0%;background:#B59A6D;transition:width 0.3s;"></div>' +
       '</div>' +
-      '<div style="font-size:0.7rem;color:#999;">Requiere Ollama instalado (ollama.com). El sistema descarga el modelo automáticamente.</div>';
+      '<div style="font-size:0.7rem;color:#999;">Tamaños y memoria aproximados. Requiere Ollama instalado (ollama.com). El sistema descarga el modelo automáticamente.</div>';
     root.innerHTML = (global.CrozzoSanitize && global.CrozzoSanitize.sanitizeHtml) ? global.CrozzoSanitize.sanitizeHtml(html) : html;
 
-    var sel = root.querySelector('#mm-model-select');
     var btn = root.querySelector('#mm-download');
     var st = root.querySelector('#mm-status');
     var bar = root.querySelector('#mm-bar');
+
+    function modeloSeleccionado() {
+      var marcado = root.querySelector('input[name="mm-model"]:checked');
+      return marcado ? marcado.value : rec;
+    }
 
     function setStatus(t) { if (st) st.textContent = t; }
     function setBar(pct) { if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + '%'; }
@@ -75,7 +89,7 @@
           var j = await r.json();
           var models = (j && j.models) || [];
           var modelNames = models.map(function (m) { return m.name; });
-          var selected = sel ? sel.value : rec;
+          var selected = modeloSeleccionado();
           if (modelNames.some(function (n) { return n.indexOf(selected) === 0; })) {
             setStatus('✔ Modelo instalado y listo');
             setBar(100);
@@ -93,8 +107,7 @@
 
     async function downloadModel() {
       var url = (typeof localStorage !== 'undefined' && localStorage.getItem('crozzo_ollama_url')) || 'http://127.0.0.1:11434';
-      var model = sel ? sel.value : rec;
-      // Save selected model
+      var model = modeloSeleccionado();
       try { if (typeof localStorage !== 'undefined') safeLocalStorageSet('crozzo_ollama_model', model); } catch (_) {}
       setStatus('Descargando ' + model + '…');
       setBar(0);
@@ -122,7 +135,6 @@
         }
         setStatus('✔ Modelo listo');
         setBar(100);
-        // Update assistant status
         if (global.CrozzoAiAssistant && typeof global.CrozzoAiAssistant.checkStatus === 'function') {
           global.CrozzoAiAssistant.checkStatus();
         }
@@ -133,7 +145,6 @@
     }
 
     if (btn) btn.onclick = downloadModel;
-    // Initial check
     checkOllama();
   }
 

@@ -14,8 +14,8 @@
   var MODEL_BY_TIER = {
     disabled: null,
     light: 'qwen2.5:1.5b',
-    medium: 'phi4-mini',
-    full: 'llama3.2:3b',
+    medium: 'nemotron-3.5-bolt:e4b',
+    full: 'nemotron-3.5-bolt:e4b',
   };
 
   var MESSAGES = {
