@@ -202,7 +202,7 @@ fn lifecycle_lock() -> &'static AsyncMutex<()> {
 }
 
 /// Breve pausa tras abort para que Windows libere 3000/3001 antes de re-bind.
-const PORT_RELEASE_WAIT_MS: u64 = 150;
+const PORT_RELEASE_WAIT_MS: u64 = 500;
 
 fn now_ms() -> String {
     now_ms_u128().to_string()
@@ -1478,7 +1478,7 @@ pub async fn crozzo_lan_sync_start(
     supabase_anon_key: Option<String>,
     data_dir: Option<String>,
 ) -> Result<CrozzoLanSyncStatus, String> {
-    let port = port.unwrap_or(DEFAULT_PORT);
+    let mut port = port.unwrap_or(DEFAULT_PORT);
     if port < 1024 {
         return Err("Puerto inválido (use = 1024)".into());
     }
@@ -1508,10 +1508,22 @@ pub async fn crozzo_lan_sync_start(
         return Err("No se detecto IP LAN (solo loopback); no se permite bind a 0.0.0.0 por seguridad.".into());
     }
     let bind_ip = lan_ip.to_string();
-    let addr = format!("{}:{}", bind_ip, port);
-    let listener = TcpListener::bind(&addr).await.map_err(|e| {
-        format!("No se pudo abrir el puerto {}: {}", port, e)
-    })?;
+    // Intentar puertos alternativos si el solicitado esta ocupado.
+    let mut bound_port = port;
+    let mut listener = None;
+    let mut last_err = String::new();
+    for try_port in port..=(port.saturating_add(9)) {
+        let addr = format!("{}:{}", bind_ip, try_port);
+        match TcpListener::bind(&addr).await {
+            Ok(l) => { bound_port = try_port; listener = Some(l); break; }
+            Err(e) => { last_err = format!("No se pudo abrir el puerto {}: {}", try_port, e); }
+        }
+    }
+    let listener = match listener {
+        Some(l) => l,
+        None => return Err(last_err),
+    };
+    let port = bound_port;
     let meta = ServerMeta {
         location_id: location_id.unwrap_or_default().trim().to_string(),
         device_id: device_id.unwrap_or_default().trim().to_string(),

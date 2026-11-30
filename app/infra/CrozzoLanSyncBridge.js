@@ -1004,10 +1004,14 @@
       if (st && st.running) {
         _lanBindFailUntil = 0;
         _ensureLastOk = true;
+        // Guardar el puerto real usado por el servidor
+        if (st.port) {
+          try { global.__CROZZO_LAN_REAL_PORT = st.port; } catch (_) {}
+        }
         startPolling();
         return st;
       }
-      markLanBindFailed('Puerto LAN no disponible');
+      markLanBindFailed('Puerto LAN no disponible (probados 3000-3009)');
       return { running: false, error: global.__CROZZO_LAN_LAST_ERROR };
     } catch (e) {
       if (lanPortBusyError(e)) markLanBindFailed(e);
@@ -1064,7 +1068,7 @@
   var _ensureLastOk = false;
   var _lanBindFailUntil = 0;
   var _lanBindFailWarned = false;
-  var LAN_BIND_FAIL_COOLDOWN_MS = 120000;
+  var LAN_BIND_FAIL_COOLDOWN_MS = 30000;
 
   function lanPortBusyError(err) {
     var s = String((err && err.message) || err || '');
@@ -1079,7 +1083,7 @@
       if (!_lanBindFailWarned && typeof global.showToast === 'function') {
         _lanBindFailWarned = true;
         global.showToast(
-          'Puerto LAN 3000/3001 ocupado. Cierre otras ventanas BONA/Tauri abiertas y reinicie.',
+          'Servidor LAN no arrancó (puertos 3000-3009 ocupados). Cierre otras ventanas BONA/Tauri abiertas y reinicie.',
           'warning'
         );
       }

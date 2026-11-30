@@ -37172,7 +37172,7 @@ async function crozzoPingGatewayQuick(gw) {
 window.crozzoGatewayGuessForTier = crozzoGatewayGuessForTier;
 window.crozzoPingGatewayQuick = crozzoPingGatewayQuick;
 window.crozzoPingHealthQuick = crozzoPingHealthQuick;
-var CROZZO_LAN_OK_CACHE_MS = 30000;
+var CROZZO_LAN_OK_CACHE_MS = 90000;
 // Cuenta de operaciones pendientes por sincronizar (ventas en cola local + router).
 function crozzoPendingSyncCount() {
   var n = 0;
@@ -37219,7 +37219,23 @@ async function crozzoProbeLocalLanReachable(md, opts) {
       if (typeof window.CrozzoLanSyncBridge.probeHealthLocal === 'function') {
         try {
           const pr = await window.CrozzoLanSyncBridge.probeHealthLocal(port);
-          if (pr && pr.ok) return markOk(pr.via || 'tauri');
+          if (pr && pr.ok) {
+            try { window.__CROZZO_LAN_FAIL_COUNT = 0; } catch (_) {}
+            return markOk(pr.via || 'tauri');
+          }
+          // Cache de 90s: si el servidor no responde pero el cache es fresco, mantener LAN.
+          try {
+            const last = window.__CROZZO_LAN_LAST_OK;
+            if (last && Date.now() - last < CROZZO_LAN_OK_CACHE_MS) {
+              try { window.__CROZZO_LAN_FAIL_COUNT = (window.__CROZZO_LAN_FAIL_COUNT || 0) + 1; } catch (_) {}
+              // Solo declarar fallo después de 2 fallos consecutivos.
+              if ((window.__CROZZO_LAN_FAIL_COUNT || 0) < 2) {
+                return { ok: true, via: 'cache' };
+              }
+            } else {
+              try { window.__CROZZO_LAN_FAIL_COUNT = 0; } catch (_) {}
+            }
+          } catch (_) {}
           return { ok: false, via: null, error: (pr && pr.error) || '' };
         } catch (_) {}
       }

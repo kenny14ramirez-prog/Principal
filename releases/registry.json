@@ -1,19 +1,6 @@
 {
-  "updatedAt": "2026-11-29T16:32:59.761Z",
+  "updatedAt": "2026-11-30T12:54:02.323Z",
   "entries": [
-    {
-      "id": "1.0.358-critical",
-      "version": "v1.0.358",
-      "semver": "1.0.358",
-      "type": "critical",
-      "message": "Fix: botones superadmin + WhatsApp Web (data attributes DOMPurify)",
-      "publishedAt": "2026-11-25T00:48:59.323Z",
-      "installMode": "auto",
-      "changelog": [
-        "Fix: botones superadmin",
-        "WhatsApp Web (data attributes DOMPurify)"
-      ]
-    },
     {
       "id": "1.0.359-critical",
       "version": "v1.0.359",
@@ -362,6 +349,18 @@
         "Probador cuenta solo las escrituras de la prueba",
         "IA recibe el reporte del dispositivo",
         "escrituras separadas por tipo"
+      ]
+    },
+    {
+      "id": "1.0.383-critical",
+      "version": "v1.0.383",
+      "semver": "1.0.383",
+      "type": "critical",
+      "message": "Estabilidad LAN: servidor prueba puertos 3000-3009, cooldown 30s, cache 90s, contador de fallos consecutivos",
+      "publishedAt": "2026-11-30T12:54:02.323Z",
+      "installMode": "auto",
+      "changelog": [
+        "Estabilidad LAN: servidor prueba puertos 3000-3009, cooldown 30s, cache 90s, contador de fallos consecutivos"
       ]
     }
   ]
